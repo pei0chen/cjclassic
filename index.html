@@ -1,0 +1,3845 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>工藝行 CraftJourney｜經典工藝・無障礙 RWD 網站</title>
+  <!-- Bootstrap 5.3.9 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons 1.13.2 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Leaflet 1.9.4 CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <!-- Google Fonts: 襯線與無襯線（中・英・日） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+JP:wght@500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* 當代設計雜誌感：溫潤米紙白 × 墨炭黑 × 窯變陶土 */
+      --cj-bg: #F6F3EC;
+      --cj-bg-alt: #EFECE3;
+      --cj-surface: #FAF8F4;
+      --cj-ink: #1A1917;
+      --cj-ink-soft: #2E2C29;
+      --cj-muted: #57534E;
+      --cj-line: #1A1917;
+      --cj-line-subtle: #C9C3B6;
+      --cj-terracotta: #A64B2A;
+      --cj-terracotta-dark: #873A1E;
+      --cj-terracotta-tint: #EFE3DC;
+      --cj-white: #FAF8F4;
+
+      --font-sans: 'Inter', 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+      --font-serif: 'Cormorant Garamond', 'Noto Serif TC', 'Noto Serif JP', serif;
+    }
+
+    /* =========================================================
+       經典規範：全站 90 度直角、無圓角（首頁工藝類別圓形圖除外）
+       ========================================================= */
+    *, *::before, *::after {
+      border-radius: 0 !important;
+    }
+
+    html {
+      overflow-x: clip;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--cj-bg);
+      color: var(--cj-ink);
+      line-height: 1.68;
+      letter-spacing: 0.02em;
+      overflow-x: clip;
+    }
+
+    .font-serif-editorial {
+      font-family: var(--font-serif);
+    }
+
+    /* 使用 overflow-x: clip，避免阻斷內部 position: sticky 黏性定位 */
+    .page-section {
+      overflow-x: clip;
+    }
+
+    .d-grid > * {
+      min-width: 0;
+    }
+
+    /* WCAG 2.1 AA 高對比鍵盤焦點狀態（陶土色＋墨黑雙層指示） */
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--cj-terracotta) !important;
+      outline-offset: 2px !important;
+      box-shadow: 0 0 0 5px var(--cj-surface) !important;
+    }
+
+    /* 雜誌編輯感按鈕系統 */
+    .btn-cj-primary {
+      background-color: var(--cj-ink);
+      color: var(--cj-surface);
+      border: 1.5px solid var(--cj-ink);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .btn-cj-primary:hover,
+    .btn-cj-primary:focus {
+      background-color: var(--cj-terracotta);
+      border-color: var(--cj-terracotta);
+      color: var(--cj-surface);
+    }
+    .btn-cj-primary:disabled {
+      background-color: var(--cj-bg-alt);
+      border-color: var(--cj-line-subtle);
+      color: var(--cj-muted);
+      opacity: 1;
+    }
+
+    .btn-cj-terracotta {
+      background-color: var(--cj-terracotta);
+      color: var(--cj-surface);
+      border: 1.5px solid var(--cj-terracotta);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .btn-cj-terracotta:hover,
+    .btn-cj-terracotta:focus {
+      background-color: var(--cj-terracotta-dark);
+      border-color: var(--cj-terracotta-dark);
+      color: var(--cj-surface);
+    }
+
+    .btn-cj-outline {
+      background-color: transparent;
+      color: var(--cj-ink);
+      border: 1px solid var(--cj-ink);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+    .btn-cj-outline:hover,
+    .btn-cj-outline:focus {
+      background-color: var(--cj-ink);
+      color: var(--cj-surface);
+    }
+
+    /* 周邊景點單選篩選按鈕 */
+    .poi-filter-btn {
+      background-color: var(--cj-surface);
+      color: var(--cj-ink);
+      border: 1px solid var(--cj-ink);
+      font-weight: 600;
+      text-align: left;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .poi-filter-btn:hover {
+      background-color: var(--cj-terracotta-tint);
+      border-color: var(--cj-terracotta);
+    }
+    .poi-filter-btn.is-selected {
+      background-color: var(--cj-terracotta);
+      border-color: var(--cj-terracotta);
+      color: var(--cj-surface);
+      font-weight: 700;
+    }
+
+    .text-cj-muted {
+      color: var(--cj-muted) !important;
+    }
+    .text-cj-terracotta {
+      color: var(--cj-terracotta) !important;
+    }
+    .bg-cj-surface {
+      background-color: var(--cj-surface) !important;
+    }
+    .bg-cj-alt {
+      background-color: var(--cj-bg-alt) !important;
+    }
+    .border-cj-ink {
+      border-color: var(--cj-ink) !important;
+    }
+    .border-cj-subtle {
+      border-color: var(--cj-line-subtle) !important;
+    }
+
+    /* 雜誌質感圖片佔位紋理 */
+    .editorial-media-box {
+      position: relative;
+      background-color: #E8E2D5;
+      background-image:
+        linear-gradient(to right, rgba(26, 25, 23, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(26, 25, 23, 0.04) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--cj-ink-soft);
+      overflow: hidden;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+    }
+    .editorial-media-box::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(26, 25, 23, 0.14);
+      pointer-events: none;
+    }
+
+    /* 表單控件覆寫 */
+    .form-select,
+    .form-control {
+      background-color: var(--cj-surface);
+      border: 1px solid var(--cj-ink);
+      color: var(--cj-ink);
+      font-size: 0.9rem;
+    }
+    .form-select:focus,
+    .form-control:focus {
+      background-color: var(--cj-surface);
+      border-color: var(--cj-terracotta);
+      box-shadow: none;
+    }
+
+    /* =========================================================
+       首屏大小標階層、背景圖與依序向上浮出＋向下滑動提示動效
+       ========================================================= */
+    .hero-banner-wrap {
+      position: relative;
+      height: calc(100vh - var(--header-h, 54px));
+      height: calc(100dvh - var(--header-h, 54px));
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background-color: #1F1D1A;
+      background-image: url('https://succuland.com.tw/wp-content/uploads/2018/02/%E7%9A%AE%E9%9D%A9%E4%BB%99%E4%BA%BA%E6%8E%8C%E5%B0%8F%E5%A4%A5%E4%BC%B4%EF%BC%BF%E8%AA%B2%E7%A8%8B%E5%85%A7%E5%AE%B9%E7%85%A7-1280x853-04-1280x853.jpg');
+      background-size: cover;
+      background-position: center;
+    }
+
+    @keyframes heroFloatUp {
+      0% {
+        opacity: 0;
+        transform: translateY(22px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes scrollPromptFadeIn {
+      0% {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 出現後每隔一秒向下動一次，總共動三次後靜止 */
+    @keyframes scrollDownPulseOnce {
+      0% {
+        transform: translateY(0);
+      }
+      32% {
+        transform: translateY(8px);
+      }
+      68% {
+        transform: translateY(0);
+      }
+      100% {
+        transform: translateY(0);
+      }
+    }
+
+    .hero-h1-main {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: clamp(2.6rem, 6vw, 4.25rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.18em;
+      margin-bottom: 0.85rem;
+      opacity: 0;
+      animation: heroFloatUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+    }
+    .hero-h1-sub {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: clamp(1.125rem, 2.2vw, 1.45rem);
+      font-weight: 500;
+      line-height: 1.85;
+      letter-spacing: 0.08em;
+      color: #F6F3EC;
+      opacity: 0;
+      animation: heroFloatUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
+    }
+
+    .hero-scroll-hint {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1.35rem;
+      z-index: 3;
+      background: transparent;
+      border: none;
+      color: #F6F3EC;
+      font-family: var(--font-serif);
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-indent: 0.16em;
+      padding: 0.45rem 0.9rem;
+      cursor: pointer;
+      opacity: 0;
+      /* 副標於 0.55s + 0.8s = 1.35s 浮出完成，過 1 秒（2.35s）淡入出現 */
+      animation: scrollPromptFadeIn 0.5s ease 2.35s forwards;
+    }
+    .hero-scroll-hint:hover,
+    .hero-scroll-hint:focus-visible {
+      color: #FAF8F4;
+      text-decoration: underline;
+      text-underline-offset: 6px;
+    }
+    .hero-scroll-hint-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      /* 出現後（2.85s 起）每隔 1 秒向下一次，總共動三次 */
+      animation: scrollDownPulseOnce 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) 2.85s 3;
+    }
+
+    /* 首頁段落標題按鈕 */
+    .section-title-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.85rem;
+      background: transparent;
+      border: none;
+      padding: 0.25rem 0;
+      color: var(--cj-ink);
+      text-align: left;
+      cursor: pointer;
+      position: relative;
+    }
+    .section-title-btn .sec-num {
+      font-family: var(--font-serif);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--cj-terracotta);
+      letter-spacing: 0.12em;
+      padding-right: 0.65rem;
+      border-right: 1px solid var(--cj-line-subtle);
+    }
+    .section-title-btn .sec-text {
+      font-family: var(--font-serif);
+      font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.3;
+    }
+    .section-title-btn .sec-arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--cj-muted);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+    }
+    .section-title-btn .sec-arrow-line {
+      display: inline-block;
+      width: 24px;
+      height: 1px;
+      background-color: currentColor;
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .section-title-btn:hover .sec-text,
+    .section-title-btn:focus-visible .sec-text {
+      color: var(--cj-terracotta);
+    }
+    .section-title-btn:hover .sec-arrow,
+    .section-title-btn:focus-visible .sec-arrow {
+      color: var(--cj-terracotta);
+      transform: translateX(4px);
+    }
+    .section-title-btn:hover .sec-arrow-line,
+    .section-title-btn:focus-visible .sec-arrow-line {
+      width: 40px;
+    }
+
+    /* =========================================================
+       邀請函區：上方 padding 為下方 padding 的兩倍，避免信封打開後被遮住
+       ========================================================= */
+    .invitation-stage {
+      position: relative;
+      background-color: var(--cj-bg-alt);
+      border-top: 1px solid var(--cj-ink);
+      border-bottom: 1px solid var(--cj-ink);
+      overflow: hidden;
+      padding-top: 4rem;
+      padding-bottom: 2rem;
+    }
+    @media (min-width: 992px) {
+      .invitation-stage {
+        padding-top: 5.5rem;
+        padding-bottom: 2.75rem;
+      }
+    }
+
+    .cotton-paper-surface {
+      position: relative;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(255, 253, 248, 0.72) 0%, transparent 48%),
+        radial-gradient(circle at 82% 78%, rgba(226, 217, 199, 0.45) 0%, transparent 52%),
+        linear-gradient(155deg, #FAF6ED 0%, #F1EBDD 52%, #E8DFCE 100%);
+      isolation: isolate;
+    }
+    .cotton-paper-surface::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 260 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='cottonNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.35 0 0 0 0.42  0 0.32 0 0 0.38  0 0 0.28 0 0.32  0 0 0 0.28 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23cottonNoise)'/%3E%3Cpath d='M18 34 Q42 29 66 37 M140 22 Q168 30 192 20 M75 96 Q105 90 128 102 M195 112 Q222 104 244 116 M28 168 Q56 175 84 164 M132 195 Q162 188 188 201 M62 232 Q92 225 118 236 M178 242 Q206 235 234 244' stroke='%238C7F6A' stroke-width='0.65' stroke-opacity='0.22' fill='none' stroke-linecap='round'/%3E%3Cpath d='M42 62 C52 72, 46 84, 58 92 M168 58 C178 68, 172 80, 184 88 M112 138 C122 148, 116 160, 128 168 M218 162 C228 172, 222 184, 234 192' stroke='%23FAF7F0' stroke-width='0.8' stroke-opacity='0.45' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+      opacity: 0.92;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .desktop-envelope-wrap {
+      opacity: 0;
+      transform: translateX(-28px);
+      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .invitation-stage.is-inview .desktop-envelope-wrap {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .envelope-box {
+      position: relative;
+      width: 280px;
+      height: 184px;
+      border: 1.5px solid var(--cj-ink);
+      box-shadow: 10px 10px 0 rgba(26, 25, 23, 0.08);
+      perspective: 900px;
+    }
+    .envelope-flap-border {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 102px;
+      background-color: var(--cj-ink);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.45s;
+      z-index: 3;
+    }
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 1px;
+      width: calc(100% - 2px);
+      height: 100px;
+      background: linear-gradient(180deg, #EFEBE0 0%, #E5DFD0 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.45s;
+      z-index: 4;
+    }
+    .invitation-stage.is-inview .envelope-flap,
+    .invitation-stage.is-inview .envelope-flap-border {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(142deg, rgba(250, 247, 240, 0.96) 49.6%, rgba(26, 25, 23, 0.25) 50%, rgba(235, 229, 215, 0.96) 50.4%),
+        linear-gradient(218deg, rgba(250, 247, 240, 0.96) 49.6%, rgba(26, 25, 23, 0.25) 50%, rgba(235, 229, 215, 0.96) 50.4%);
+      clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+      z-index: 5;
+    }
+    .envelope-postmark {
+      position: absolute;
+      bottom: 12px;
+      right: 14px;
+      font-family: var(--font-serif);
+      font-size: 0.65rem;
+      letter-spacing: 0.16em;
+      color: var(--cj-muted);
+      border: 1px solid rgba(26, 25, 23, 0.35);
+      padding: 2px 6px;
+      z-index: 6;
+    }
+    .envelope-seal {
+      position: absolute;
+      top: 54%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 36px;
+      height: 36px;
+      background-color: var(--cj-terracotta);
+      color: var(--cj-surface);
+      border: 1px solid var(--cj-ink);
+      font-family: var(--font-serif);
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+      box-shadow: 0 2px 6px rgba(26, 25, 23, 0.18);
+      transition: transform 0.45s ease 0.45s, opacity 0.45s ease 0.45s;
+    }
+    .invitation-stage.is-inview .envelope-seal {
+      opacity: 0.9;
+      transform: translate(-50%, -44%) scale(0.95);
+    }
+
+    .desktop-letter-card {
+      position: relative;
+      border: 1.5px solid var(--cj-ink);
+      box-shadow: 12px 12px 0 rgba(26, 25, 23, 0.07);
+      opacity: 0;
+      transform: translateX(-32px);
+      transition: opacity 0.75s ease 0.85s, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.85s;
+    }
+    .desktop-letter-card::after {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(26, 25, 23, 0.22);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .invitation-stage.is-inview .desktop-letter-card {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .letter-writing-area {
+      position: relative;
+      z-index: 3;
+      background-color: rgba(252, 250, 245, 0.72);
+      padding: 0.25rem 0.65rem;
+    }
+    .letter-body-ruled {
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      font-weight: 500;
+      line-height: 2.15rem;
+      color: var(--cj-ink);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent calc(2.15rem - 1px),
+        #BDB7AC calc(2.15rem - 1px),
+        #BDB7AC 2.15rem
+      );
+      background-position: 0 0;
+      background-size: 100% 2.15rem;
+    }
+    .letter-body-ruled .letter-para {
+      display: block;
+      margin: 0;
+    }
+
+    /* 手機版信封與信紙（Logo 印章與右下角 NTCRI · TW 樣式與位置與桌機版完全一致） */
+    .mobile-envelope-scene {
+      position: relative;
+      width: 100%;
+      max-width: 330px;
+      height: 365px;
+      margin: 0 auto;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .invitation-stage.is-inview .mobile-envelope-scene {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .mobile-envelope-base {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 300px;
+      height: 162px;
+      border: 1.5px solid var(--cj-ink);
+      z-index: 1;
+    }
+    .mobile-envelope-flap-border {
+      position: absolute;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 300px;
+      height: 90px;
+      background-color: var(--cj-ink);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.45s;
+      z-index: 2;
+    }
+    .mobile-envelope-flap {
+      position: absolute;
+      bottom: 82px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 296px;
+      height: 87px;
+      background-color: #E5DFD0;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.45s;
+      z-index: 3;
+    }
+    .invitation-stage.is-inview .mobile-envelope-flap,
+    .invitation-stage.is-inview .mobile-envelope-flap-border {
+      transform: translateX(-50%) rotateX(180deg);
+      z-index: 1;
+    }
+    .mobile-letter-sheet {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(45px);
+      width: 274px;
+      min-height: 245px;
+      border: 1.5px solid var(--cj-ink);
+      padding: 0.85rem 0.95rem 4.3rem 0.95rem;
+      box-shadow: 0 8px 20px rgba(26, 25, 23, 0.12);
+      opacity: 0;
+      z-index: 4;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.85s, opacity 0.45s ease 0.8s;
+    }
+    .mobile-letter-sheet::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(26, 25, 23, 0.2);
+      pointer-events: none;
+    }
+    .invitation-stage.is-inview .mobile-letter-sheet {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-48px);
+    }
+    .mobile-envelope-front {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 300px;
+      height: 118px;
+      border: 1.5px solid var(--cj-ink);
+      clip-path: polygon(0 0, 50% 34%, 100% 0, 100% 100%, 0 100%);
+      z-index: 5;
+    }
+    .mobile-envelope-front .envelope-seal {
+      top: 46%;
+    }
+    .mobile-envelope-front .envelope-postmark {
+      bottom: 12px;
+      right: 14px;
+    }
+
+    /* 首頁卡片規範 */
+    .craft-cat-item {
+      background: transparent;
+      border: none;
+      padding: 0.35rem 0.25rem;
+      text-align: center;
+      transition: transform 0.25s ease;
+    }
+    .craft-cat-circle {
+      width: 100%;
+      max-width: 116px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      border-radius: 50% !important;
+      background-color: #E6DFD1;
+      border: 1px solid var(--cj-line-subtle);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .craft-cat-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50% !important;
+      display: block;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .craft-cat-item:hover .craft-cat-circle,
+    .craft-cat-item:focus-visible .craft-cat-circle {
+      border-color: var(--cj-terracotta);
+      transform: translateY(-3px);
+    }
+    .craft-cat-item:hover .craft-cat-circle img {
+      transform: scale(1.06);
+    }
+    .craft-cat-name {
+      font-size: 1rem !important;
+      line-height: 1.4;
+    }
+    .craft-cat-item:hover .craft-cat-name,
+    .craft-cat-item:focus-visible .craft-cat-name {
+      color: var(--cj-terracotta);
+    }
+
+    .editorial-frameless-card {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+    .editorial-frameless-card:hover .editorial-media-box {
+      transform: scale(1.02);
+    }
+    .editorial-frameless-card:hover .card-title-link {
+      color: var(--cj-terracotta);
+    }
+
+    .editorial-news-row {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--cj-line-subtle);
+      transition: background-color 0.2s ease, padding-left 0.25s ease;
+    }
+    .editorial-news-row:first-child {
+      border-top: 1px solid var(--cj-ink);
+    }
+    .editorial-news-row:last-child {
+      border-bottom: 1px solid var(--cj-ink);
+    }
+    .editorial-news-row:hover,
+    .editorial-news-row:focus-visible {
+      background-color: var(--cj-surface);
+      padding-left: 0.75rem !important;
+    }
+    .editorial-news-row:hover .news-row-title {
+      color: var(--cj-terracotta) !important;
+    }
+
+    .story-editorial-card {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+    .story-editorial-card:hover .editorial-media-box {
+      transform: scale(1.02);
+    }
+    .story-info-boxed {
+      width: 100%;
+      background-color: var(--cj-surface);
+      border: 1px solid var(--cj-ink);
+      border-top: none;
+      padding: 0.9rem 1rem;
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+    .story-editorial-card:hover .story-info-boxed {
+      border-color: var(--cj-terracotta);
+      background-color: #FCFBF8;
+    }
+    .story-editorial-card:hover .story-card-title {
+      color: var(--cj-terracotta);
+    }
+
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* 直角標籤系統 */
+    .tag-cj-solid {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      background-color: var(--cj-ink);
+      color: var(--cj-surface);
+      border: 1px solid var(--cj-ink);
+    }
+    .tag-cj-terracotta {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      background-color: var(--cj-terracotta);
+      color: var(--cj-surface);
+      border: 1px solid var(--cj-terracotta);
+    }
+    .tag-cj-muted {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      background-color: var(--cj-bg-alt);
+      color: var(--cj-muted);
+      border: 1px solid var(--cj-line-subtle);
+    }
+    .tag-cj-outline {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      background-color: var(--cj-surface);
+      color: var(--cj-ink);
+      border: 1px solid var(--cj-ink);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .ratio-16x9-box {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+    }
+
+    /* =========================================================
+       內容頁左欄大圖尺寸統一 & 下方固定尺寸（72px × 40px）靠左排列小矩形切換按鈕
+       ========================================================= */
+    .detail-main-media {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+    }
+    .detail-thumb-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      width: 100%;
+    }
+    .detail-thumb-btn {
+      width: 72px;
+      height: 40px;
+      flex: 0 0 72px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      border: 1px solid var(--cj-line-subtle);
+      background-color: #E8E2D5;
+      color: var(--cj-ink-soft);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .detail-thumb-btn.is-active {
+      border: 2px solid var(--cj-ink);
+      font-weight: 700;
+      color: var(--cj-ink);
+    }
+    .detail-thumb-btn:hover {
+      border-color: var(--cj-terracotta);
+    }
+
+    .route-step {
+      position: relative;
+      padding-left: 1.75rem;
+      padding-bottom: 1.35rem;
+    }
+    .route-step:last-child {
+      padding-bottom: 0;
+    }
+    .route-step::before {
+      content: "";
+      position: absolute;
+      left: 0.375rem;
+      top: 0.75rem;
+      bottom: 0;
+      width: 1.5px;
+      background-color: var(--cj-ink);
+    }
+    .route-step:last-child::before {
+      display: none;
+    }
+    .route-dot {
+      position: absolute;
+      left: 0;
+      top: 0.3rem;
+      width: 0.85rem;
+      height: 0.85rem;
+      background-color: var(--cj-terracotta);
+      border: 1.5px solid var(--cj-ink);
+    }
+
+    .review-bubble {
+      background-color: var(--cj-bg);
+      border: 1px solid var(--cj-ink);
+      border-left: 3px solid var(--cj-terracotta);
+      padding: 0.9rem 1.05rem;
+      color: var(--cj-ink);
+    }
+
+    /* =========================================================
+       桌機內容頁雙欄排版（比照 About 區塊：左欄 Sticky 固定＋右欄隨整頁自然展開捲動）
+       ========================================================= */
+    @media (min-width: 992px) {
+      .detail-two-col-section {
+        position: relative;
+        overflow: visible;
+      }
+      .detail-two-col-sticky-wrap {
+        position: relative;
+        overflow: visible;
+      }
+      .detail-left-fixed-col {
+        position: sticky;
+        top: var(--detail-sticky-top, 72px);
+        align-self: flex-start;
+        display: flex;
+        flex-direction: column;
+        z-index: 5;
+      }
+      .detail-left-fixed-col .detail-map-media {
+        aspect-ratio: 16 / 9;
+        width: 100%;
+        min-height: 340px;
+      }
+      .detail-right-scroll-col {
+        overflow: visible;
+      }
+    }
+
+    .carousel-ctrl-btn {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--cj-ink);
+      background-color: var(--cj-surface);
+      color: var(--cj-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .carousel-ctrl-btn:hover,
+    .carousel-ctrl-btn:focus-visible {
+      background-color: var(--cj-terracotta);
+      border-color: var(--cj-terracotta);
+      color: var(--cj-surface);
+    }
+
+    @keyframes dotGrow {
+      0% { opacity: 0; transform: translateY(4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .dot-step {
+      opacity: 0;
+      animation: dotGrow 0.3s ease-out forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-h1-main,
+      .hero-h1-sub,
+      .hero-scroll-hint,
+      .hero-scroll-hint-inner,
+      .desktop-envelope-wrap,
+      .envelope-flap,
+      .envelope-flap-border,
+      .desktop-letter-card,
+      .mobile-envelope-scene,
+      .mobile-envelope-flap,
+      .mobile-envelope-flap-border,
+      .mobile-letter-sheet,
+      .editorial-media-box,
+      .craft-cat-circle {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+      }
+      .hero-h1-main,
+      .hero-h1-sub,
+      .hero-scroll-hint-inner,
+      .desktop-envelope-wrap,
+      .desktop-letter-card {
+        transform: none !important;
+      }
+      .mobile-letter-sheet {
+        transform: translateX(-50%) translateY(-48px) !important;
+      }
+    }
+
+    .cj-pill-switch {
+      width: 2.75rem !important;
+      height: 1.45rem !important;
+      border-radius: 999px !important;
+      border: 1.5px solid var(--cj-ink) !important;
+      background-color: var(--cj-bg-alt) !important;
+      cursor: pointer;
+      margin-top: 0 !important;
+      transition: background-color 0.2s ease, border-color 0.2s ease, background-position 0.2s ease;
+    }
+    .cj-pill-switch:checked {
+      background-color: var(--cj-terracotta) !important;
+      border-color: var(--cj-terracotta) !important;
+    }
+
+    /* =========================================================
+       Leaflet + 臺灣通用電子地圖（NLSC EMAP）灰白極簡地圖
+       ========================================================= */
+    .cj-leaflet-map {
+      width: 100%;
+      background-color: #E7E3D8;
+      z-index: 1;
+    }
+    .cj-leaflet-map .leaflet-tile-pane {
+      filter: grayscale(100%) contrast(92%) brightness(105%);
+    }
+    .cj-leaflet-map .leaflet-control-attribution {
+      font-size: 10px;
+      background: rgba(250, 248, 244, 0.9) !important;
+      color: var(--cj-muted) !important;
+    }
+    .cj-leaflet-map .leaflet-control-zoom a {
+      background-color: var(--cj-surface) !important;
+      color: var(--cj-ink) !important;
+      border-color: var(--cj-ink) !important;
+      font-weight: 700;
+    }
+    .cj-leaflet-map .leaflet-control-zoom a:hover {
+      background-color: var(--cj-terracotta) !important;
+      color: var(--cj-surface) !important;
+    }
+    .cj-leaflet-pin-wrap {
+      background: transparent !important;
+      border: none !important;
+    }
+    .cj-map-popover-pin {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      transform: translate(-50%, calc(-100% - 8px));
+      background-color: #A64B2A;
+      color: #FAF8F4;
+      border: 1.5px solid #1A1917;
+      padding: 0.28rem 0.6rem;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      box-shadow: 3px 3px 0 rgba(26, 25, 23, 0.22);
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+    .cj-map-popover-pin::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -7px;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 7px solid #1A1917;
+    }
+    .cj-map-popover-pin::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid #A64B2A;
+      z-index: 1;
+    }
+    .cj-map-popover-pin:hover,
+    .cj-map-popover-pin.is-active {
+      background-color: #873A1E;
+      transform: translate(-50%, calc(-100% - 10px));
+    }
+    .cj-map-popover-pin:hover::before,
+    .cj-map-popover-pin.is-active::before {
+      border-top-color: #873A1E;
+    }
+    .cj-map-popover-pin:focus-visible {
+      outline: 3px solid #1A1917 !important;
+      outline-offset: 2px !important;
+      box-shadow: 0 0 0 5px #FAF8F4 !important;
+    }
+    .cj-map-poi-pin {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      transform: translate(-50%, calc(-100% - 6px));
+      background-color: #1A1917;
+      color: #FAF8F4;
+      border: 1px solid #FAF8F4;
+      padding: 0.2rem 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 2px 2px 0 rgba(26, 25, 23, 0.2);
+      cursor: pointer;
+    }
+    .cj-map-poi-pin::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      transform: translateX(-50%);
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 5px solid #1A1917;
+    }
+    .cj-map-poi-pin:hover {
+      background-color: #A64B2A;
+    }
+    .cj-map-poi-pin:hover::after {
+      border-top-color: #A64B2A;
+    }
+    .cj-map-poi-pin:focus-visible {
+      outline: 3px solid #A64B2A !important;
+      outline-offset: 2px !important;
+      box-shadow: 0 0 0 5px #FAF8F4 !important;
+    }
+  </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+  <!-- 跳至主要內容無障礙連結 -->
+  <a href="#main-content" class="visually-hidden-focusable position-fixed top-0 start-0 m-2 px-3 py-2 btn btn-cj-primary z-3" data-i18n="skip_to_main">
+    跳至主要內容區
+  </a>
+
+  <!-- Loading 動畫遮罩 -->
+  <div id="loading-overlay" class="d-none position-fixed top-0 start-0 w-100 h-100 align-items-center justify-content-center p-4" style="z-index: 1080; background-color: rgba(246, 243, 236, 0.96);">
+    <div id="loading-track" class="d-flex flex-column flex-lg-row align-items-center gap-3"></div>
+  </div>
+
+  <!-- 工藝據點／周邊景點 動態 Pop-up Modal (Bootstrap Modal) -->
+  <div class="modal fade" id="spotPopupModal" tabindex="-1" aria-labelledby="popup-spot-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content bg-cj-surface border border-cj-ink">
+        <div class="position-relative editorial-media-box ratio-16x9-box border-bottom border-cj-ink d-flex align-items-center justify-content-center small fw-bold">
+          <span id="popup-spot-img-label">[ 16:9 工藝據點代表圖 ]</span>
+          <button type="button" class="btn btn-cj-outline btn-sm position-absolute top-0 end-0 m-2 px-2 py-1" data-bs-dismiss="modal" aria-label="關閉視窗">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="modal-body p-3">
+          <h3 id="popup-spot-title" class="h6 fw-bold font-serif-editorial mb-2">漆藝工坊</h3>
+          <div id="popup-spot-tags" class="d-flex flex-wrap gap-1 mb-3">
+            <span class="tag-cj-solid">漆藝</span>
+            <span class="tag-cj-outline">體驗</span>
+            <span class="tag-cj-outline">導覽</span>
+          </div>
+          <ul id="popup-spot-meta" class="list-unstyled small mb-0 pt-2 border-top border-cj-subtle d-grid gap-1">
+            <li><i class="bi bi-geo-alt-fill text-cj-terracotta me-1" aria-hidden="true"></i><span class="visually-hidden">地址：</span>南投縣草屯鎮中正路573號</li>
+            <li><i class="bi bi-telephone-fill text-cj-terracotta me-1" aria-hidden="true"></i><span class="visually-hidden">電話：</span>(049)233-4141</li>
+            <li><i class="bi bi-clock-fill text-cj-terracotta me-1" aria-hidden="true"></i><span class="visually-hidden">開放時間：</span>週二至週日 09:00–17:00</li>
+          </ul>
+          <div id="popup-spot-actions" class="d-none mt-3 pt-2 border-top border-cj-subtle">
+            <button type="button" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('spotPopupModal')).hide(); switchPage('spot-detail');" class="btn btn-cj-primary btn-sm w-100">
+              查看據點詳情
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Header (Alt+U) -->
+  <header class="sticky-top bg-cj-surface border-bottom border-cj-ink" style="z-index: 1030;">
+    <nav class="navbar navbar-expand-lg navbar-light container py-2" aria-label="主導覽列">
+      <a href="#U" id="U" accesskey="U" title="上方選單連結區 (Alt+U)" class="visually-hidden-focusable me-2 text-dark text-decoration-none">:::</a>
+
+      <button type="button" onclick="switchPage('home')" class="btn btn-link text-decoration-none text-dark p-0 d-flex align-items-center gap-2">
+        <span class="d-inline-flex align-items-center justify-content-center text-white font-serif-editorial fw-bold" style="width: 34px; height: 34px; background-color: var(--cj-terracotta); border: 1px solid var(--cj-ink);" title="Favicon 同 Logo">藝</span>
+        <span class="fw-bold fs-5 font-serif-editorial lh-1" style="letter-spacing: 0.14em;" data-i18n="brand_name">工藝行</span>
+      </button>
+
+      <div class="d-flex align-items-center gap-2 d-lg-none">
+        <div class="dropdown">
+          <button class="btn btn-cj-outline btn-sm dropdown-toggle d-flex align-items-center gap-1 fw-bold" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="語系切換">
+            <i class="bi bi-translate" aria-hidden="true"></i>
+            <span class="lang-label">中文</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end bg-cj-surface border border-cj-ink">
+            <li><button class="dropdown-item fw-bold" type="button" onclick="selectLang('zh')">中文</button></li>
+            <li><button class="dropdown-item" type="button" onclick="selectLang('en')">English</button></li>
+            <li><button class="dropdown-item" type="button" onclick="selectLang('ja')">日本語</button></li>
+          </ul>
+        </div>
+
+        <button class="btn btn-cj-outline btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNavDrawer" aria-controls="mobileNavDrawer" aria-label="開啟主選單">
+          <i class="bi bi-list fs-5" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="collapse navbar-collapse justify-content-end" id="desktopNavbar">
+        <ul class="navbar-nav align-items-lg-center gap-lg-3 me-lg-3 fw-bold small">
+          <li class="nav-item"><button type="button" onclick="switchPage('tour-list')" class="nav-link btn btn-link text-dark px-2" data-i18n="nav_tour">體驗行程</button></li>
+          <li class="nav-item"><button type="button" onclick="switchPage('spot-list')" class="nav-link btn btn-link text-dark px-2" data-i18n="nav_spot">工藝據點</button></li>
+          <li class="nav-item"><button type="button" onclick="switchPage('news-list')" class="nav-link btn btn-link text-dark px-2" data-i18n="nav_news">最新消息</button></li>
+          <li class="nav-item"><button type="button" onclick="switchPage('story-list')" class="nav-link btn btn-link text-dark px-2" data-i18n="nav_story">工藝故事</button></li>
+          <li class="nav-item"><button type="button" onclick="switchPage('sitemap')" class="nav-link btn btn-link text-dark px-2" data-i18n="nav_sitemap">網站導覽</button></li>
+          <li class="nav-item"><button type="button" onclick="switchPage('components')" class="nav-link btn btn-link text-dark px-2 border border-cj-ink" data-i18n="nav_components">元件列表</button></li>
+        </ul>
+
+        <div class="dropdown">
+          <button class="btn btn-cj-outline btn-sm dropdown-toggle d-flex align-items-center gap-1 fw-bold" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="語系切換">
+            <i class="bi bi-translate" aria-hidden="true"></i>
+            <span class="lang-label">中文</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end bg-cj-surface border border-cj-ink">
+            <li><button class="dropdown-item fw-bold" type="button" onclick="selectLang('zh')">中文</button></li>
+            <li><button class="dropdown-item" type="button" onclick="selectLang('en')">English</button></li>
+            <li><button class="dropdown-item" type="button" onclick="selectLang('ja')">日本語</button></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 手機版 Offcanvas 側邊選單 -->
+  <div class="offcanvas offcanvas-end bg-cj-surface border-start border-cj-ink" tabindex="-1" id="mobileNavDrawer" aria-labelledby="mobileNavDrawerLabel">
+    <div class="offcanvas-header border-bottom border-cj-ink">
+      <h2 class="offcanvas-title h6 fw-bold font-serif-editorial text-cj-muted" id="mobileNavDrawerLabel">INDEX / MENU</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="關閉選單"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column justify-content-between">
+      <nav class="d-grid gap-2 fw-bold" aria-label="手機版主導覽">
+        <button type="button" onclick="switchPage('tour-list')" data-bs-dismiss="offcanvas" class="btn btn-cj-outline text-start py-2.5 px-3" data-i18n="nav_tour">體驗行程</button>
+        <button type="button" onclick="switchPage('spot-list')" data-bs-dismiss="offcanvas" class="btn btn-cj-outline text-start py-2.5 px-3" data-i18n="nav_spot">工藝據點</button>
+        <button type="button" onclick="switchPage('news-list')" data-bs-dismiss="offcanvas" class="btn btn-cj-outline text-start py-2.5 px-3" data-i18n="nav_news">最新消息</button>
+        <button type="button" onclick="switchPage('story-list')" data-bs-dismiss="offcanvas" class="btn btn-cj-outline text-start py-2.5 px-3" data-i18n="nav_story">工藝故事</button>
+        <button type="button" onclick="switchPage('sitemap')" data-bs-dismiss="offcanvas" class="btn btn-cj-outline text-start py-2.5 px-3" data-i18n="nav_sitemap">網站導覽</button>
+        <button type="button" onclick="switchPage('components')" data-bs-dismiss="offcanvas" class="btn btn-cj-primary text-start py-2.5 px-3" data-i18n="nav_components">元件列表</button>
+      </nav>
+      <div class="small text-cj-muted text-center pt-3 border-top border-cj-subtle" data-i18n="org_name">國立臺灣工藝研究發展中心</div>
+    </div>
+  </div>
+
+  <!-- Main Content (Alt+C) -->
+  <main id="main-content" class="flex-grow-1">
+    <div class="container">
+      <a href="#C" id="C" accesskey="C" title="中間主要內容區 (Alt+C)" class="visually-hidden-focusable d-inline-block mt-2 text-dark text-decoration-none">:::</a>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 1. 首頁 -->
+    <!-- ========================================================= -->
+    <section id="page-home" class="page-section">
+      <div class="hero-banner-wrap text-white overflow-hidden border-bottom border-cj-ink">
+        <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(180deg, rgba(20, 18, 16, 0.56) 0%, rgba(20, 18, 16, 0.74) 100%);"></div>
+        <div class="container position-relative py-4 text-center d-flex flex-column align-items-center justify-content-center">
+          <h1 class="mb-0 mx-auto">
+            <span class="hero-h1-main" data-i18n="hero_title">工藝</span>
+            <span class="hero-h1-sub" data-i18n="hero_sub">是時間的沉澱，也是職人與土地對話的結晶。</span>
+          </h1>
+
+          <!-- 首屏正中央（副標題下方）「向下滑動 ↓」提示按鈕 -->
+          <button type="button" onclick="scrollToHomeSearch()" class="hero-scroll-hint" aria-label="向下滑動至搜尋區塊">
+            <span class="hero-scroll-hint-inner" data-i18n="hero_scroll_down">向下滑動 ↓</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="home-search-section" class="container py-4 py-lg-5 d-grid gap-5">
+        <div class="bg-cj-surface border border-cj-ink p-3 p-lg-4" style="box-shadow: 6px 6px 0 rgba(26, 25, 23, 0.06);">
+          <div class="mb-3 pb-2 border-bottom border-cj-subtle">
+            <h2 class="h5 fw-bold font-serif-editorial mb-0" data-i18n="search_heading">嗨！想去哪走走？</h2>
+          </div>
+          <div class="row g-2 g-lg-3">
+            <div class="col-12 col-lg-3">
+              <select class="form-select" aria-label="縣市">
+                <option data-i18n="opt_city">縣市</option>
+                <option>臺北市</option>
+                <option>宜蘭縣</option>
+                <option>苗栗縣</option>
+                <option>臺中市</option>
+                <option>彰化縣</option>
+                <option>南投縣</option>
+                <option>臺南市</option>
+                <option>屏東縣</option>
+                <option>臺東縣</option>
+              </select>
+            </div>
+            <div class="col-12 col-lg-3">
+              <select id="home-cat-select" class="craft-cat-select form-select" aria-label="工藝類別">
+                <option value="" data-i18n="opt_category">工藝類別</option>
+              </select>
+            </div>
+            <div class="col-12 col-lg-3">
+              <select class="service-item-select form-select" aria-label="服務項目">
+                <option value="" data-i18n="opt_service">服務項目</option>
+              </select>
+            </div>
+            <div class="col-12 col-lg-3">
+              <button type="button" onclick="searchSpotsFromHome()" class="btn btn-cj-primary w-100 py-2" data-i18n="btn_find_spots">
+                尋找據點
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 邀請函微動效（上方 padding 為下方 padding 兩倍；進入區塊後過兩秒啟動展演；手機版 Logo 與 NTCRI · TW 樣式位置與桌機版一致） -->
+      <div id="invitation-section" class="invitation-stage" aria-label="工藝行旅邀請函">
+        <div class="container">
+          <div class="d-none d-lg-flex align-items-center justify-content-center gap-5">
+            <div class="desktop-envelope-wrap flex-shrink-0">
+              <div class="envelope-box cotton-paper-surface" aria-hidden="true">
+                <div class="envelope-flap-border"></div>
+                <div class="envelope-flap"></div>
+                <div class="envelope-pocket"></div>
+                <div class="envelope-seal">藝</div>
+                <div class="envelope-postmark">NTCRI · TW</div>
+              </div>
+            </div>
+
+            <div class="desktop-letter-card cotton-paper-surface p-4 p-xl-5" style="max-width: 580px; width: 100%;">
+              <div class="pb-2 mb-3 border-bottom border-cj-subtle position-relative" style="z-index: 3;">
+                <span class="fw-bold font-serif-editorial text-cj-terracotta" style="font-size: 1.05rem; letter-spacing: 0.1em;" data-i18n="invitation_salutation">
+                  親愛的旅客，
+                </span>
+              </div>
+              <div class="letter-writing-area">
+                <div class="letter-body-ruled mb-0" data-i18n-html="invitation_copy">
+                  <span class="letter-para">我們想邀請你走進隱身於巷弄、山林間的工作室。</span>
+                  <span class="letter-para">在這裡，工藝不再是博物館裡的陳列品，而是有溫度的日常。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-lg-none">
+            <div class="mobile-envelope-scene">
+              <div class="mobile-envelope-base cotton-paper-surface" aria-hidden="true"></div>
+              <div class="mobile-envelope-flap-border" aria-hidden="true"></div>
+              <div class="mobile-envelope-flap" aria-hidden="true"></div>
+
+              <div class="mobile-letter-sheet cotton-paper-surface">
+                <div class="pb-1 mb-2 border-bottom border-cj-subtle position-relative" style="z-index: 3;">
+                  <span class="small fw-bold font-serif-editorial text-cj-terracotta" style="letter-spacing: 0.08em;" data-i18n="invitation_salutation">
+                    親愛的旅客，
+                  </span>
+                </div>
+                <div class="letter-writing-area px-2 py-1">
+                  <p class="letter-body-ruled mb-0" style="font-size: 0.85rem; line-height: 1.85rem; background-size: 100% 1.85rem; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.85rem - 1px), #BDB7AC calc(1.85rem - 1px), #BDB7AC 1.85rem);" data-i18n="invitation_copy_plain">
+                    我們想邀請你走進隱身於巷弄、山林間的工作室。在這裡，工藝不再是博物館裡的陳列品，而是有溫度的日常。
+                  </p>
+                </div>
+              </div>
+
+              <div class="mobile-envelope-front cotton-paper-surface" aria-hidden="true">
+                <div class="envelope-seal">藝</div>
+                <div class="envelope-postmark">NTCRI · TW</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container py-5 d-grid gap-5">
+        <!-- 探索工藝類別 -->
+        <div>
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 pb-2 border-bottom border-cj-ink">
+            <button type="button" onclick="switchPage('spot-list')" class="section-title-btn">
+              <span class="sec-num">01</span>
+              <span class="sec-text" data-i18n="sec_categories">探索工藝類別</span>
+              <span class="sec-arrow"><span class="sec-arrow-line"></span><i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+            </button>
+          </div>
+          <div id="home-craft-category-grid" class="row row-cols-3 row-cols-lg-6 g-3 g-lg-4"></div>
+        </div>
+
+        <!-- 工藝據點卡片 -->
+        <div>
+          <div class="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom border-cj-ink">
+            <button type="button" onclick="switchPage('spot-list')" class="section-title-btn">
+              <span class="sec-num">02</span>
+              <span class="sec-text" data-i18n="sec_spots">工藝據點</span>
+              <span class="sec-arrow"><span class="sec-arrow-line"></span><i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+            </button>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" onclick="scrollCarousel('home-spot-track', -260)" class="carousel-ctrl-btn" aria-label="上一筆工藝據點">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+              </button>
+              <button type="button" onclick="scrollCarousel('home-spot-track', 260)" class="carousel-ctrl-btn" aria-label="下一筆工藝據點">
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          <div id="home-spot-track" class="d-flex gap-4 overflow-x-auto no-scrollbar pb-2">
+            <article onclick="switchPage('spot-detail')" role="button" tabindex="0" class="editorial-frameless-card flex-shrink-0" style="width: 245px;">
+              <div class="editorial-media-box ratio-16x9-box mb-2 d-flex align-items-center justify-content-center small">[ 16:9 據點 1 ]</div>
+              <h3 class="h6 fw-bold card-title-link mb-2">蜻蜓雅築珠藝工作室</h3>
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <span class="tag-cj-solid">玻璃</span>
+                <span class="tag-cj-outline">體驗</span>
+              </div>
+              <div class="small text-cj-muted"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>屏東縣三地門鄉</div>
+            </article>
+
+            <article onclick="switchPage('spot-detail')" role="button" tabindex="0" class="editorial-frameless-card flex-shrink-0" style="width: 245px;">
+              <div class="editorial-media-box ratio-16x9-box mb-2 d-flex align-items-center justify-content-center small">[ 16:9 據點 2 ]</div>
+              <h3 class="h6 fw-bold card-title-link mb-2">金禾製造所</h3>
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <span class="tag-cj-solid">金工</span>
+                <span class="tag-cj-outline">體驗</span>
+              </div>
+              <div class="small text-cj-muted"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>南投縣草屯鎮</div>
+            </article>
+
+            <article onclick="switchPage('spot-detail')" role="button" tabindex="0" class="editorial-frameless-card flex-shrink-0" style="width: 245px;">
+              <div class="editorial-media-box ratio-16x9-box mb-2 d-flex align-items-center justify-content-center small">[ 16:9 據點 3 ]</div>
+              <h3 class="h6 fw-bold card-title-link mb-2">硯泥工坊</h3>
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <span class="tag-cj-solid">石藝</span>
+                <span class="tag-cj-outline">展售</span>
+              </div>
+              <div class="small text-cj-muted"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>彰化縣二水鄉</div>
+            </article>
+
+            <article onclick="switchPage('spot-detail')" role="button" tabindex="0" class="editorial-frameless-card flex-shrink-0" style="width: 245px;">
+              <div class="editorial-media-box ratio-16x9-box mb-2 d-flex align-items-center justify-content-center small">[ 16:9 據點 4 ]</div>
+              <h3 class="h6 fw-bold card-title-link mb-2">百年打銀工坊</h3>
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <span class="tag-cj-solid">金工</span>
+                <span class="tag-cj-outline">手作體驗</span>
+              </div>
+              <div class="small text-cj-muted"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>臺南市中西區</div>
+            </article>
+
+            <article onclick="switchPage('spot-detail')" role="button" tabindex="0" class="editorial-frameless-card flex-shrink-0" style="width: 245px;">
+              <div class="editorial-media-box ratio-16x9-box mb-2 d-flex align-items-center justify-content-center small">[ 16:9 據點 5 ]</div>
+              <h3 class="h6 fw-bold card-title-link mb-2">木藝生活館</h3>
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <span class="tag-cj-solid">木藝</span>
+                <span class="tag-cj-outline">餐飲</span>
+              </div>
+              <div class="small text-cj-muted"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>宜蘭縣礁溪鄉</div>
+            </article>
+
+            <article onclick="switchPage('spot-detail')" role="button" tabindex="0" class="editorial-frameless-card flex-shrink-0" style="width: 245px;">
+              <div class="editorial-media-box ratio-16x9-box mb-2 d-flex align-items-center justify-content-center small">[ 16:9 據點 6 ]</div>
+              <h3 class="h6 fw-bold card-title-link mb-2">山城藍染坊</h3>
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <span class="tag-cj-solid">纖維染織</span>
+                <span class="tag-cj-outline">體驗</span>
+              </div>
+              <div class="small text-cj-muted"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>苗栗縣三義鄉</div>
+            </article>
+          </div>
+        </div>
+
+        <!-- 最新消息區塊 -->
+        <div>
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <button type="button" onclick="switchPage('news-list')" class="section-title-btn">
+              <span class="sec-num">03</span>
+              <span class="sec-text" data-i18n="sec_news">最新消息</span>
+              <span class="sec-arrow"><span class="sec-arrow-line"></span><i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+            </button>
+          </div>
+          <div class="d-flex flex-column">
+            <button type="button" onclick="switchPage('news-detail')" class="editorial-news-row text-start py-3 px-1">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                <span class="tag-cj-solid">活動資訊</span>
+                <span class="small text-cj-muted">2026 / 11 / 20</span>
+              </div>
+              <div class="fw-bold text-dark news-row-title">探索島嶼記憶・開啟冬季工藝慢旅計畫</div>
+            </button>
+            <button type="button" onclick="switchPage('news-detail')" class="editorial-news-row text-start py-3 px-1">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                <span class="tag-cj-solid">新聞公告</span>
+                <span class="small text-cj-muted">2026 / 11 / 05</span>
+              </div>
+              <div class="fw-bold text-dark news-row-title">工藝中心「工藝行」秋季限定體驗活動開放報名</div>
+            </button>
+            <button type="button" onclick="switchPage('news-detail')" class="editorial-news-row text-start py-3 px-1">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                <span class="tag-cj-solid">其他公告</span>
+                <span class="small text-cj-muted">2026 / 10 / 20</span>
+              </div>
+              <div class="fw-bold text-dark news-row-title">合作工藝據點招募與遊程上架說明</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 精選行程卡片 -->
+        <div>
+          <div class="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom border-cj-ink">
+            <button type="button" onclick="switchPage('tour-list')" class="section-title-btn">
+              <span class="sec-num">04</span>
+              <span class="sec-text" data-i18n="sec_tours">精選行程</span>
+              <span class="sec-arrow"><span class="sec-arrow-line"></span><i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+            </button>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" onclick="scrollCarousel('home-tour-track', -260)" class="carousel-ctrl-btn" aria-label="上一筆精選行程">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+              </button>
+              <button type="button" onclick="scrollCarousel('home-tour-track', 260)" class="carousel-ctrl-btn" aria-label="下一筆精選行程">
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          <div id="home-tour-track" class="d-flex gap-4 overflow-x-auto no-scrollbar pb-2">
+            <article onclick="switchPage('tour-detail'); setTourDetailType('open');" role="button" tabindex="0" class="editorial-frameless-card flex-shrink-0" style="width: 245px;">
+              <div class="editorial-media-box ratio-16x9-box mb-2 d-flex align-items-center justify-content-center small">[ 16:9 行程 1 ]</div>
+              <h3 class="h6 fw-bold card-title-link mb-2">天然漆筷手作體驗</h3>
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <span class="tag-cj-terracotta">開放報名</span>
+                <span class="tag-cj-outline">半日遊</span>
+              </div>
+              <div class="small text-cj-muted"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>南投縣</div>
+            </article>
+
+            <article onclick="switchPage('tour-detail'); setTourDetailType('open');" role="button" tabindex="0" class="editorial-frameless-card flex-shrink-0" style="width: 245px;">
+              <div class="editorial-media-box ratio-16x9-box mb-2 d-flex align-items-center justify-content-center small">[ 16:9 行程 2 ]</div>
+              <h3 class="h6 fw-bold card-title-link mb-2">花壇紅磚工藝走讀</h3>
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <span class="tag-cj-terracotta">開放報名</span>
+                <span class="tag-cj-outline">一日遊</span>
+              </div>
+              <div class="small text-cj-muted"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>彰化縣</div>
+            </article>
+
+            <article onclick="switchPage('tour-detail'); setTourDetailType('ended');" role="button" tabindex="0" class="editorial-frameless-card flex-shrink-0" style="width: 245px;">
+              <div class="editorial-media-box ratio-16x9-box mb-2 d-flex align-items-center justify-content-center small">[ 16:9 行程 3 ]</div>
+              <h3 class="h6 fw-bold card-title-link mb-2">山城木藝二日慢旅</h3>
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <span class="tag-cj-muted">報名結束</span>
+                <span class="tag-cj-outline">二日遊</span>
+              </div>
+              <div class="small text-cj-muted"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>苗栗縣</div>
+            </article>
+
+            <article onclick="switchPage('tour-detail'); setTourDetailType('open');" role="button" tabindex="0" class="editorial-frameless-card flex-shrink-0" style="width: 245px;">
+              <div class="editorial-media-box ratio-16x9-box mb-2 d-flex align-items-center justify-content-center small">[ 16:9 行程 4 ]</div>
+              <h3 class="h6 fw-bold card-title-link mb-2">府城金工敲花體驗</h3>
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <span class="tag-cj-terracotta">開放報名</span>
+                <span class="tag-cj-outline">半日遊</span>
+              </div>
+              <div class="small text-cj-muted"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>臺南市</div>
+            </article>
+
+            <article onclick="switchPage('tour-detail'); setTourDetailType('open');" role="button" tabindex="0" class="editorial-frameless-card flex-shrink-0" style="width: 245px;">
+              <div class="editorial-media-box ratio-16x9-box mb-2 d-flex align-items-center justify-content-center small">[ 16:9 行程 5 ]</div>
+              <h3 class="h6 fw-bold card-title-link mb-2">排灣琉璃珠燒製</h3>
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <span class="tag-cj-terracotta">開放報名</span>
+                <span class="tag-cj-outline">一日遊</span>
+              </div>
+              <div class="small text-cj-muted"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>屏東縣</div>
+            </article>
+
+            <article onclick="switchPage('tour-detail'); setTourDetailType('open');" role="button" tabindex="0" class="editorial-frameless-card flex-shrink-0" style="width: 245px;">
+              <div class="editorial-media-box ratio-16x9-box mb-2 d-flex align-items-center justify-content-center small">[ 16:9 行程 6 ]</div>
+              <h3 class="h6 fw-bold card-title-link mb-2">三義藍染手巾體驗</h3>
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <span class="tag-cj-terracotta">開放報名</span>
+                <span class="tag-cj-outline">半日遊</span>
+              </div>
+              <div class="small text-cj-muted"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>苗栗縣</div>
+            </article>
+          </div>
+        </div>
+
+        <!-- 工藝故事卡片 -->
+        <div>
+          <div class="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom border-cj-ink">
+            <button type="button" onclick="switchPage('story-list')" class="section-title-btn">
+              <span class="sec-num">05</span>
+              <span class="sec-text" data-i18n="sec_stories">工藝故事</span>
+              <span class="sec-arrow"><span class="sec-arrow-line"></span><i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+            </button>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" onclick="scrollCarousel('home-story-track', -260)" class="carousel-ctrl-btn" aria-label="上一筆工藝故事">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+              </button>
+              <button type="button" onclick="scrollCarousel('home-story-track', 260)" class="carousel-ctrl-btn" aria-label="下一筆工藝故事">
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          <div id="home-story-track" class="d-flex gap-4 overflow-x-auto no-scrollbar pb-2">
+            <article onclick="openStoryDetail(0)" role="button" tabindex="0" class="story-editorial-card flex-shrink-0" style="width: 245px;">
+              <div class="editorial-media-box ratio-16x9-box d-flex align-items-center justify-content-center small">[ 16:9 故事 1 ]</div>
+              <div class="story-info-boxed">
+                <h3 class="h6 fw-bold story-card-title mb-2">一滴樹漆的時間重量</h3>
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                  <span class="tag-cj-outline">漆藝</span>
+                  <span class="small text-cj-muted">2026/11/10</span>
+                </div>
+              </div>
+            </article>
+
+            <article onclick="openStoryDetail(1)" role="button" tabindex="0" class="story-editorial-card flex-shrink-0" style="width: 245px;">
+              <div class="editorial-media-box ratio-16x9-box d-flex align-items-center justify-content-center small">[ 16:9 故事 2 ]</div>
+              <div class="story-info-boxed">
+                <h3 class="h6 fw-bold story-card-title mb-2">泥土與火的對話</h3>
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                  <span class="tag-cj-outline">陶瓷</span>
+                  <span class="small text-cj-muted">2026/11/02</span>
+                </div>
+              </div>
+            </article>
+
+            <article onclick="openStoryDetail(2)" role="button" tabindex="0" class="story-editorial-card flex-shrink-0" style="width: 245px;">
+              <div class="editorial-media-box ratio-16x9-box d-flex align-items-center justify-content-center small">[ 16:9 故事 3 ]</div>
+              <div class="story-info-boxed">
+                <h3 class="h6 fw-bold story-card-title mb-2">編織記憶的經緯</h3>
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                  <span class="tag-cj-outline">纖維染織</span>
+                  <span class="small text-cj-muted">2026/10/25</span>
+                </div>
+              </div>
+            </article>
+
+            <article onclick="openStoryDetail(3)" role="button" tabindex="0" class="story-editorial-card flex-shrink-0" style="width: 245px;">
+              <div class="editorial-media-box ratio-16x9-box d-flex align-items-center justify-content-center small">[ 16:9 故事 4 ]</div>
+              <div class="story-info-boxed">
+                <h3 class="h6 fw-bold story-card-title mb-2">竹篾之間的柔韌哲學</h3>
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                  <span class="tag-cj-outline">竹籐</span>
+                  <span class="small text-cj-muted">2026/10/18</span>
+                </div>
+              </div>
+            </article>
+
+            <article onclick="openStoryDetail(4)" role="button" tabindex="0" class="story-editorial-card flex-shrink-0" style="width: 245px;">
+              <div class="editorial-media-box ratio-16x9-box d-flex align-items-center justify-content-center small">[ 16:9 故事 5 ]</div>
+              <div class="story-info-boxed">
+                <h3 class="h6 fw-bold story-card-title mb-2">錘擊出的光影紋理</h3>
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                  <span class="tag-cj-outline">金工</span>
+                  <span class="small text-cj-muted">2026/10/09</span>
+                </div>
+              </div>
+            </article>
+
+            <article onclick="openStoryDetail(5)" role="button" tabindex="0" class="story-editorial-card flex-shrink-0" style="width: 245px;">
+              <div class="editorial-media-box ratio-16x9-box d-flex align-items-center justify-content-center small">[ 16:9 故事 6 ]</div>
+              <div class="story-info-boxed">
+                <h3 class="h6 fw-bold story-card-title mb-2">跨界媒材的工藝新語</h3>
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                  <span class="tag-cj-outline">其他工藝</span>
+                  <span class="small text-cj-muted">2026/09/28</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 2. 體驗行程・列表頁 -->
+    <!-- ========================================================= -->
+    <section id="page-tour-list" class="page-section d-none container py-4 py-lg-5">
+      <nav aria-label="麵包屑導覽" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+          <li class="breadcrumb-item"><a href="#home" onclick="event.preventDefault(); switchPage('home');" class="text-dark">首頁</a></li>
+          <li class="breadcrumb-item active text-cj-muted" aria-current="page">體驗行程</li>
+        </ol>
+      </nav>
+
+      <ul class="nav nav-tabs border-cj-ink mb-4" style="max-width: 360px;" role="tablist">
+        <li class="nav-item flex-fill" role="presentation">
+          <button type="button" id="tlist-tab-act" onclick="switchTourListTab('activity')" class="nav-link active w-100 fw-bold bg-cj-surface text-dark border-cj-ink border-bottom-0">
+            活動報名
+          </button>
+        </li>
+        <li class="nav-item flex-fill" role="presentation">
+          <button type="button" id="tlist-tab-route" onclick="switchTourListTab('route')" class="nav-link w-100 fw-bold text-cj-muted">
+            推薦路線
+          </button>
+        </li>
+      </ul>
+
+      <div class="bg-cj-surface border border-cj-ink p-3 p-lg-4 mb-4">
+        <div class="row g-2 mb-3">
+          <div class="col-12 col-lg-3"><select id="tour-city-select" class="form-select" aria-label="縣市"><option value="">縣市</option></select></div>
+          <div class="col-12 col-lg-3"><select id="tour-cat-select" class="craft-cat-select form-select" aria-label="工藝類別"><option value="">工藝類別</option></select></div>
+          <div class="col-12 col-lg-3"><select id="tour-service-select" class="service-item-select form-select" aria-label="服務項目"><option value="">服務項目</option></select></div>
+          <div class="col-12 col-lg-3"><input id="tour-search-input" type="text" class="form-control" placeholder="搜尋體驗行程名稱" aria-label="搜尋體驗行程名稱" /></div>
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" onclick="filterList('tour')" class="btn btn-cj-primary px-4">搜尋</button>
+          <button type="button" onclick="resetList('tour')" class="btn btn-cj-outline">清除篩選條件</button>
+        </div>
+      </div>
+
+      <div id="tour-empty" class="d-none bg-cj-surface border border-cj-ink p-5 text-center mb-4">
+        <p class="fw-bold mb-3">目前沒有資料，試試搜尋其他條件！</p>
+        <div><button type="button" onclick="resetList('tour')" class="btn btn-cj-outline btn-sm">清除篩選條件</button></div>
+      </div>
+
+      <div id="tour-act-cards" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4"></div>
+      <div id="tour-route-cards" class="d-none row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4"></div>
+      <nav id="tour-pagination-nav" aria-label="分頁導覽" class="d-flex flex-column align-items-center gap-2 pt-2"></nav>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 3. 體驗行程・內容頁 -->
+    <!-- ========================================================= -->
+    <section id="page-tour-detail" class="page-section d-none pb-5">
+      <div class="text-white py-2 border-bottom border-cj-ink" style="background-color: var(--cj-ink);">
+        <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2 small">
+          <span>體驗行程內容頁狀態切換：</span>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" onclick="setTourDetailType('open')" class="btn btn-cj-terracotta btn-sm fw-bold">活動報名（開放報名）</button>
+            <button type="button" onclick="setTourDetailType('ended')" class="btn btn-secondary btn-sm fw-bold">活動報名（報名結束）</button>
+            <button type="button" onclick="setTourDetailType('route')" class="btn btn-outline-light btn-sm fw-bold">推薦路線</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="container py-4 py-lg-5 d-grid gap-5">
+        <nav aria-label="麵包屑導覽">
+          <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="#home" onclick="event.preventDefault(); switchPage('home');" class="text-dark">首頁</a></li>
+            <li class="breadcrumb-item"><a href="#tour-list" onclick="event.preventDefault(); switchPage('tour-list');" class="text-dark">體驗行程</a></li>
+            <li class="breadcrumb-item active text-cj-muted" aria-current="page">體驗行程內容頁</li>
+          </ol>
+        </nav>
+
+        <!-- Row 1: 雙欄整體 Sticky 於 Header 下方，左欄統一 16:9 大圖 + 5 個等寬等高小矩形按鈕 -->
+        <div class="detail-two-col-section">
+          <div class="detail-two-col-sticky-wrap bg-cj-surface border border-cj-ink p-3 p-lg-4">
+            <div class="row g-4 align-items-start">
+              <div class="col-12 col-lg-6 detail-left-fixed-col">
+                <div id="tour-main-img" class="detail-main-media editorial-media-box border border-cj-ink d-flex align-items-center justify-content-center small fw-bold">
+                  [ 16:9 圖片 01 ]
+                </div>
+                <div class="detail-thumb-grid" role="group" aria-label="行程圖片切換">
+                  <button type="button" onclick="selectDetailThumb(this, 'tour-main-img', '[ 16:9 圖片 01 ]')" class="detail-thumb-btn is-active" aria-pressed="true">圖 1</button>
+                  <button type="button" onclick="selectDetailThumb(this, 'tour-main-img', '[ 16:9 圖片 02 ]')" class="detail-thumb-btn" aria-pressed="false">圖 2</button>
+                  <button type="button" onclick="selectDetailThumb(this, 'tour-main-img', '[ 16:9 圖片 03 ]')" class="detail-thumb-btn" aria-pressed="false">圖 3</button>
+                  <button type="button" onclick="selectDetailThumb(this, 'tour-main-img', '[ 16:9 圖片 04 ]')" class="detail-thumb-btn" aria-pressed="false">圖 4</button>
+                  <button type="button" onclick="selectDetailThumb(this, 'tour-main-img', '[ 16:9 圖片 05 ]')" class="detail-thumb-btn" aria-pressed="false">圖 5</button>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-6 detail-right-scroll-col">
+                <span class="tag-cj-solid mb-2">半日遊</span>
+                <h1 class="h4 fw-bold font-serif-editorial mb-3">天然漆筷手作體驗課程／宜蘭工藝路線</h1>
+
+                <ul class="list-unstyled small border-top border-bottom border-cj-ink py-3 mb-3 d-grid gap-2">
+                  <li id="tour-detail-date-row" class="d-flex align-items-center gap-2">
+                    <i class="bi bi-calendar-event text-cj-terracotta" aria-hidden="true"></i>
+                    <span class="visually-hidden">體驗時間：</span>
+                    <span>2026/12/01 (二) - 2026/12/31 (四)</span>
+                  </li>
+                  <li class="d-flex align-items-center gap-2">
+                    <i class="bi bi-geo-alt-fill text-cj-terracotta" aria-hidden="true"></i>
+                    <span class="visually-hidden">地點：</span>
+                    <span id="tour-detail-location-text">南投縣草屯鎮中正路573號</span>
+                  </li>
+                  <li id="tour-detail-fee-row" class="d-flex align-items-center gap-2">
+                    <i class="bi bi-currency-dollar text-cj-terracotta" aria-hidden="true"></i>
+                    <span class="visually-hidden">費用：</span>
+                    <span>NT$ 1,200 / 人</span>
+                  </li>
+                </ul>
+
+                <h2 class="h6 fw-bold font-serif-editorial mb-2">行程介紹</h2>
+                <p class="small text-cj-muted">
+                  走進工藝現場，透過職人引導與雙手實作，體驗天然材質的溫潤質感與文化底蘊。從認識漆樹採集到層層塗刷推光，帶回專屬自己的生活工藝器物。
+                </p>
+                <p class="small text-cj-muted">
+                  活動當日請提前 10 分鐘報到，工坊備有圍裙與所有天然生漆材料，無需任何工藝基礎即可輕鬆參與。
+                </p>
+
+                <div id="recommended-route-block" class="d-none pt-3 mt-3 border-top border-cj-ink">
+                  <h2 class="h6 fw-bold font-serif-editorial mb-3">推薦行程</h2>
+                  <div class="mb-3">
+                    <div class="route-step small">
+                      <span class="route-dot" aria-hidden="true"></span>
+                      <div class="fw-bold">
+                        第 1 站 ·
+                        <button type="button" onclick="openSpotPopup('漆藝工坊')" class="btn btn-link p-0 fw-bold text-cj-terracotta align-baseline">漆藝工坊</button>
+                      </div>
+                      <div class="text-cj-muted">約 1.5 小時</div>
+                    </div>
+                    <div class="route-step small">
+                      <span class="route-dot" aria-hidden="true"></span>
+                      <div class="fw-bold">第 2 站 · 在地文化老街</div>
+                      <div class="text-cj-muted">約 1 小時</div>
+                    </div>
+                    <div class="route-step small">
+                      <span class="route-dot" aria-hidden="true"></span>
+                      <div class="fw-bold">
+                        第 3 站 ·
+                        <button type="button" onclick="openSpotPopup('金禾製造所')" class="btn btn-link p-0 fw-bold text-cj-terracotta align-baseline">金禾製造所</button>
+                      </div>
+                      <div class="text-cj-muted">約 2 小時</div>
+                    </div>
+                  </div>
+                  <button type="button" onclick="alert('【原型互動】另開 Google 地圖，帶入多點導航資料')" class="btn btn-cj-primary w-100">
+                    <i class="bi bi-sign-turn-right-fill me-1" aria-hidden="true"></i>開始導航
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: 周邊景點單選按鈕篩選＋地圖＋評論 -->
+        <div class="detail-two-col-section">
+          <div class="detail-two-col-sticky-wrap bg-cj-surface border border-cj-ink p-3 p-lg-4">
+            <div class="row g-4 align-items-start">
+              <div class="col-12 col-lg-6 order-2 order-lg-1 detail-left-fixed-col">
+                <div class="detail-map-media position-relative border border-cj-ink d-flex flex-column">
+                  <div id="tour-leaflet-map" class="cj-leaflet-map flex-grow-1" style="min-height: 300px;" role="region" aria-label="體驗行程與周邊景點互動地圖"></div>
+                  <div class="bg-cj-surface border-top border-cj-ink px-3 py-2 d-flex align-items-center justify-content-between gap-2 small">
+                    <span class="text-cj-muted"><i class="bi bi-geo-alt-fill text-cj-terracotta me-1" aria-hidden="true"></i>地點：天然漆筷手作工坊</span>
+                    <span id="tour-map-status" class="tag-cj-outline">尚未選擇周邊景點分類</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-6 order-1 order-lg-2 detail-right-scroll-col">
+                <div id="tour-poi-filter-box" class="mb-lg-4">
+                  <div class="mb-3 pb-2 border-bottom border-cj-subtle">
+                    <h2 class="h6 fw-bold font-serif-editorial mb-0">周邊景點</h2>
+                  </div>
+                  <div id="tour-poi-btn-group" class="row row-cols-2 g-2 small" role="group" aria-label="周邊景點分類篩選"></div>
+                </div>
+
+                <div id="tour-review-section-desktop" class="d-none d-lg-block pt-3 border-top border-cj-ink">
+                  <h2 class="h6 fw-bold font-serif-editorial mb-3">旅客評論</h2>
+                  <div class="d-grid gap-2 small">
+                    <div class="review-bubble">老師示範得很仔細，親手完成的漆筷很有成就感，是非常療癒的一趟工藝旅行！</div>
+                    <div class="review-bubble">第一次走進工藝工作室就能近距離看見職人的工具與創作過程，環境清幽舒適，帶著孩子一起動手做也非常適合，推薦給喜歡慢旅行的朋友們來體驗看看這份專屬臺灣土地的手作溫度與職人精神...</div>
+                    <div class="review-bubble">周邊順遊的工藝據點與老街美食都很步行可達，半日行程節奏剛剛好。</div>
+                    <div class="review-bubble">園區與工坊動線規劃很舒服，從材料解說到完成作品都有完整陪伴，是一次非常難忘的文化體驗。</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 order-3 d-lg-none pt-3 border-top border-cj-ink">
+                <h2 class="h6 fw-bold font-serif-editorial mb-3">旅客評論</h2>
+                <div class="d-grid gap-2 small">
+                  <div class="review-bubble">老師示範得很仔細，親手完成的漆筷很有成就感，是非常療癒的一趟工藝旅行！</div>
+                  <div class="review-bubble">第一次走進工藝工作室就能近距離看見職人的工具與創作過程，環境清幽舒適，帶著孩子一起動手做也非常適合，推薦給喜歡慢旅行的朋友們來體驗看看這份專屬臺灣土地的手作溫度與職人精神...</div>
+                  <div class="review-bubble">周邊順遊的工藝據點與老街美食都很步行可達，半日行程節奏剛剛好。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部引導查看更多 -->
+        <div>
+          <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom border-cj-ink">
+            <button type="button" onclick="switchPage('tour-list')" class="section-title-btn">
+              <span class="sec-num">MORE</span>
+              <span class="sec-text">你可能喜歡的行程</span>
+              <span class="sec-arrow"><span class="sec-arrow-line"></span><i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+            </button>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" onclick="scrollCarousel('tour-more-track', -240)" class="carousel-ctrl-btn" aria-label="上一筆"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+              <button type="button" onclick="scrollCarousel('tour-more-track', 240)" class="carousel-ctrl-btn" aria-label="下一筆"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          <div id="tour-more-track" class="d-flex gap-3 overflow-x-auto no-scrollbar pb-1">
+            <div class="editorial-frameless-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box mb-2"></div><div class="small fw-bold card-title-link">最新行程 1</div></div>
+            <div class="editorial-frameless-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box mb-2"></div><div class="small fw-bold card-title-link">最新行程 2</div></div>
+            <div class="editorial-frameless-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box mb-2"></div><div class="small fw-bold card-title-link">最新行程 3</div></div>
+            <div class="editorial-frameless-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box mb-2"></div><div class="small fw-bold card-title-link">最新行程 4</div></div>
+            <div class="editorial-frameless-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box mb-2"></div><div class="small fw-bold card-title-link">最新行程 5</div></div>
+            <div class="editorial-frameless-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box mb-2"></div><div class="small fw-bold card-title-link">最新行程 6</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tour-sticky-cta" class="position-fixed bottom-0 start-0 w-100 bg-cj-surface border-top border-cj-ink py-3 text-center" style="z-index: 1020;">
+        <button type="button" id="tour-cta-btn" onclick="alert('【原型互動】另開報名頁面')" class="btn btn-cj-terracotta px-5 py-2">
+          立即報名
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 4. 工藝據點・列表頁 -->
+    <!-- ========================================================= -->
+    <section id="page-spot-list" class="page-section d-none container py-4 py-lg-5">
+      <nav aria-label="麵包屑導覽" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+          <li class="breadcrumb-item"><a href="#home" onclick="event.preventDefault(); switchPage('home');" class="text-dark">首頁</a></li>
+          <li class="breadcrumb-item active text-cj-muted" aria-current="page">工藝據點</li>
+        </ol>
+      </nav>
+
+      <div class="bg-cj-surface border border-cj-ink border-start-0 border-end-0 py-2 px-3 d-flex align-items-center justify-content-between small fw-bold mb-4">
+        <span>
+          <i class="bi bi-megaphone-fill text-cj-terracotta me-2" aria-hidden="true"></i>工藝據點招募中！歡迎
+          <button type="button" onclick="alert('【原型互動】另開後台申請頁面')" class="btn btn-link p-0 fw-bold text-cj-terracotta align-baseline">
+            申請加入 <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </button>
+        </span>
+      </div>
+
+      <div class="bg-cj-surface border border-cj-ink p-3 p-lg-4 mb-4">
+        <div class="row g-2 mb-3">
+          <div class="col-12 col-lg-3"><select id="spot-city-select" class="form-select" aria-label="縣市"><option value="">縣市</option></select></div>
+          <div class="col-12 col-lg-3"><select id="spot-cat-select" class="craft-cat-select form-select" aria-label="工藝類別"><option value="">工藝類別</option></select></div>
+          <div class="col-12 col-lg-3"><select id="spot-service-select" class="service-item-select form-select" aria-label="服務項目"><option value="">服務項目</option></select></div>
+          <div class="col-12 col-lg-3"><input id="spot-search-input" type="text" class="form-control" placeholder="搜尋工藝據點名稱" aria-label="搜尋工藝據點名稱" /></div>
+        </div>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div id="spot-active-filter-badge" class="d-none">
+            <span class="tag-cj-terracotta py-1 px-3">
+              目前篩選類別：<span id="spot-active-filter-text"></span>
+            </span>
+          </div>
+          <div class="d-flex gap-2 ms-auto">
+            <button type="button" onclick="filterList('spot')" class="btn btn-cj-primary px-4">搜尋</button>
+            <button type="button" onclick="resetList('spot')" class="btn btn-cj-outline">清除篩選條件</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-cj-surface border border-cj-ink p-3 mb-4">
+        <div class="d-inline-flex align-items-center gap-2">
+          <label class="form-check-label fw-bold small mb-0" style="cursor: pointer;" for="spot-map-switch">顯示地圖</label>
+          <div class="form-check form-switch mb-0 ps-0 d-inline-flex align-items-center">
+            <input class="form-check-input cj-pill-switch ms-0" type="checkbox" role="switch" id="spot-map-switch" onchange="toggleSpotListMap(this.checked)" />
+          </div>
+        </div>
+        <div id="spot-list-map" class="d-none border border-cj-ink mt-3">
+          <div id="spot-list-leaflet-map" class="cj-leaflet-map" style="height: 360px;" role="region" aria-label="工藝據點分布地圖"></div>
+        </div>
+      </div>
+
+      <div id="spot-empty" class="d-none bg-cj-surface border border-cj-ink p-5 text-center mb-4">
+        <p class="fw-bold mb-3">目前沒有資料，試試搜尋其他條件！</p>
+        <div><button type="button" onclick="resetList('spot')" class="btn btn-cj-outline btn-sm">清除篩選條件</button></div>
+      </div>
+
+      <div id="spot-cards" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4"></div>
+      <nav id="spot-pagination-nav" aria-label="分頁導覽" class="d-flex flex-column align-items-center gap-2 pt-2"></nav>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 5. 工藝據點・內容頁 -->
+    <!-- ========================================================= -->
+    <section id="page-spot-detail" class="page-section d-none container py-4 py-lg-5 d-grid gap-5">
+      <nav aria-label="麵包屑導覽">
+        <ol class="breadcrumb small mb-0">
+          <li class="breadcrumb-item"><a href="#home" onclick="event.preventDefault(); switchPage('home');" class="text-dark">首頁</a></li>
+          <li class="breadcrumb-item"><a href="#spot-list" onclick="event.preventDefault(); switchPage('spot-list');" class="text-dark">工藝據點</a></li>
+          <li class="breadcrumb-item active text-cj-muted" aria-current="page">工藝據點內容頁</li>
+        </ol>
+      </nav>
+
+      <div class="detail-two-col-section">
+        <div class="detail-two-col-sticky-wrap bg-cj-surface border border-cj-ink p-3 p-lg-4">
+          <div class="row g-4 align-items-start">
+            <div class="col-12 col-lg-6 detail-left-fixed-col">
+              <div id="spot-main-img" class="detail-main-media editorial-media-box border border-cj-ink d-flex align-items-center justify-content-center small fw-bold">
+                [ 16:9 據點圖片 01 ]
+              </div>
+              <div class="detail-thumb-grid" role="group" aria-label="據點圖片切換">
+                <button type="button" onclick="selectDetailThumb(this, 'spot-main-img', '[ 16:9 據點圖片 01 ]')" class="detail-thumb-btn is-active" aria-pressed="true">圖 1</button>
+                <button type="button" onclick="selectDetailThumb(this, 'spot-main-img', '[ 16:9 據點圖片 02 ]')" class="detail-thumb-btn" aria-pressed="false">圖 2</button>
+                <button type="button" onclick="selectDetailThumb(this, 'spot-main-img', '[ 16:9 據點圖片 03 ]')" class="detail-thumb-btn" aria-pressed="false">圖 3</button>
+              </div>
+            </div>
+
+            <div class="col-12 col-lg-6 detail-right-scroll-col">
+              <h1 class="h4 fw-bold font-serif-editorial mb-2">蜻蜓雅築珠藝工作室</h1>
+              <div class="d-flex flex-wrap gap-1 mb-3">
+                <span class="tag-cj-solid">玻璃</span>
+                <span class="tag-cj-outline">體驗</span>
+                <span class="tag-cj-outline">手作體驗</span>
+                <span class="tag-cj-outline">餐飲</span>
+              </div>
+
+              <div class="border-top border-bottom border-cj-ink py-3 mb-3 small d-grid gap-2">
+                <div><i class="bi bi-geo-alt-fill text-cj-terracotta me-2" aria-hidden="true"></i><span class="visually-hidden">地址：</span>屏東縣三地門鄉中正路二段9號</div>
+                <div><i class="bi bi-telephone-fill text-cj-terracotta me-2" aria-hidden="true"></i><span class="visually-hidden">電話：</span>08-7992856</div>
+                <div><i class="bi bi-clock-fill text-cj-terracotta me-2" aria-hidden="true"></i><span class="visually-hidden">開放時間：</span>週二至週六 09:00–18:00</div>
+                <div class="d-flex align-items-center gap-2 pt-1">
+                  <button type="button" onclick="alert('另開官方網站')" class="carousel-ctrl-btn" aria-label="官方網站">
+                    <i class="bi bi-globe" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" onclick="alert('另開 Facebook')" class="carousel-ctrl-btn" aria-label="Facebook">
+                    <i class="bi bi-facebook" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" onclick="alert('另開 Instagram')" class="carousel-ctrl-btn" aria-label="Instagram">
+                    <i class="bi bi-instagram" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+
+              <h2 class="h6 fw-bold font-serif-editorial mb-2">據點介紹</h2>
+              <p class="small text-cj-muted">
+                成立於 1983 年，致力於排灣族傳統琉璃珠工藝的傳承與創新，結合文化體驗、燒製課程與在地特色餐飲空間。
+              </p>
+              <p class="small text-cj-muted">
+                工坊內陳列多件經典古琉璃珠紋樣典藏與當代創作，歡迎預約常規課程與親子手作體驗。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-two-col-section">
+        <div class="detail-two-col-sticky-wrap bg-cj-surface border border-cj-ink p-3 p-lg-4">
+          <div class="row g-4 align-items-start">
+            <div class="col-12 col-lg-6 order-2 order-lg-1 detail-left-fixed-col">
+              <div class="detail-map-media position-relative border border-cj-ink d-flex flex-column">
+                <div id="spot-detail-leaflet-map" class="cj-leaflet-map flex-grow-1" style="min-height: 280px;" role="region" aria-label="工藝據點與周邊景點互動地圖"></div>
+                <div class="bg-cj-surface border-top border-cj-ink px-3 py-2 d-flex align-items-center justify-content-between gap-2 small">
+                  <span class="text-cj-muted"><i class="bi bi-geo-alt-fill text-cj-terracotta me-1" aria-hidden="true"></i>蜻蜓雅築珠藝工作室</span>
+                  <span id="spot-detail-map-status" class="tag-cj-outline">尚未選擇周邊景點分類</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-lg-6 order-1 order-lg-2 detail-right-scroll-col">
+              <div class="mb-3 pb-2 border-bottom border-cj-subtle">
+                <h2 class="h6 fw-bold font-serif-editorial mb-0">周邊景點</h2>
+              </div>
+              <div id="spot-poi-btn-group" class="row row-cols-2 g-2 small" role="group" aria-label="周邊景點分類篩選"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom border-cj-ink">
+          <button type="button" onclick="switchPage('spot-list')" class="section-title-btn">
+            <span class="sec-num">MORE</span>
+            <span class="sec-text">其他據點</span>
+            <span class="sec-arrow"><span class="sec-arrow-line"></span><i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+          </button>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" onclick="scrollCarousel('spot-more-track', -240)" class="carousel-ctrl-btn" aria-label="上一筆"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+            <button type="button" onclick="scrollCarousel('spot-more-track', 240)" class="carousel-ctrl-btn" aria-label="下一筆"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div id="spot-more-track" class="d-flex gap-3 overflow-x-auto no-scrollbar pb-1">
+          <div class="editorial-frameless-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box mb-2"></div><div class="small fw-bold card-title-link">隨機據點 1</div></div>
+          <div class="editorial-frameless-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box mb-2"></div><div class="small fw-bold card-title-link">隨機據點 2</div></div>
+          <div class="editorial-frameless-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box mb-2"></div><div class="small fw-bold card-title-link">隨機據點 3</div></div>
+          <div class="editorial-frameless-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box mb-2"></div><div class="small fw-bold card-title-link">隨機據點 4</div></div>
+          <div class="editorial-frameless-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box mb-2"></div><div class="small fw-bold card-title-link">隨機據點 5</div></div>
+          <div class="editorial-frameless-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box mb-2"></div><div class="small fw-bold card-title-link">隨機據點 6</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 6. 最新消息・列表頁 -->
+    <!-- ========================================================= -->
+    <section id="page-news-list" class="page-section d-none container py-4 py-lg-5">
+      <nav aria-label="麵包屑導覽" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+          <li class="breadcrumb-item"><a href="#home" onclick="event.preventDefault(); switchPage('home');" class="text-dark">首頁</a></li>
+          <li class="breadcrumb-item active text-cj-muted" aria-current="page">最新消息</li>
+        </ol>
+      </nav>
+
+      <div class="bg-cj-surface border border-cj-ink p-3 p-lg-4 mb-4">
+        <div class="row g-2 mb-3">
+          <div class="col-12 col-lg-3">
+            <select id="news-cat-select" class="form-select" aria-label="消息分類">
+              <option value="">消息分類（全部）</option>
+              <option value="新聞公告">新聞公告</option>
+              <option value="活動資訊">活動資訊</option>
+              <option value="其他公告">其他公告</option>
+            </select>
+          </div>
+          <div class="col-12 col-lg-3"><input type="date" class="form-control" aria-label="起始日期" /></div>
+          <div class="col-12 col-lg-3"><input type="date" class="form-control" aria-label="結束日期" /></div>
+          <div class="col-12 col-lg-3"><input id="news-search-input" type="text" class="form-control" placeholder="搜尋最新消息名稱" aria-label="搜尋最新消息名稱" /></div>
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" onclick="filterList('news')" class="btn btn-cj-primary px-4">搜尋</button>
+          <button type="button" onclick="resetList('news')" class="btn btn-cj-outline">清除篩選條件</button>
+        </div>
+      </div>
+
+      <div id="news-empty" class="d-none bg-cj-surface border border-cj-ink p-5 text-center mb-4">
+        <p class="fw-bold mb-3">目前沒有資料，試試搜尋其他條件！</p>
+        <div><button type="button" onclick="resetList('news')" class="btn btn-cj-outline btn-sm">清除篩選條件</button></div>
+      </div>
+
+      <div id="news-cards" class="d-flex flex-column mb-4"></div>
+      <nav id="news-pagination-nav" aria-label="分頁導覽" class="d-flex flex-column align-items-center gap-2 pt-2"></nav>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 7. 最新消息・內容頁 -->
+    <!-- ========================================================= -->
+    <section id="page-news-detail" class="page-section d-none container py-4 py-lg-5">
+      <nav aria-label="麵包屑導覽" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+          <li class="breadcrumb-item"><a href="#home" onclick="event.preventDefault(); switchPage('home');" class="text-dark">首頁</a></li>
+          <li class="breadcrumb-item"><a href="#news-list" onclick="event.preventDefault(); switchPage('news-list');" class="text-dark">最新消息</a></li>
+          <li class="breadcrumb-item active text-cj-muted" aria-current="page">最新消息內容頁</li>
+        </ol>
+      </nav>
+
+      <div class="detail-two-col-section">
+        <div class="detail-two-col-sticky-wrap bg-cj-surface border border-cj-ink p-3 p-lg-4">
+          <div class="row g-4 align-items-start">
+            <div class="col-12 col-lg-6 detail-left-fixed-col">
+              <div id="news-main-img" class="detail-main-media editorial-media-box border border-cj-ink d-flex align-items-center justify-content-center small fw-bold">
+                [ 16:9 消息圖片 01 ]
+              </div>
+              <div class="detail-thumb-grid" role="group" aria-label="消息圖片切換">
+                <button type="button" onclick="selectDetailThumb(this, 'news-main-img', '[ 16:9 消息圖片 01 ]')" class="detail-thumb-btn is-active" aria-pressed="true">圖 1</button>
+              </div>
+            </div>
+
+            <div class="col-12 col-lg-6 detail-right-scroll-col">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="tag-cj-solid">活動資訊</span>
+                <span class="small text-cj-muted">2026 / 11 / 02</span>
+              </div>
+              <h1 class="h4 fw-bold font-serif-editorial mb-3">工藝中心「工藝行」秋季限定體驗活動開放報名</h1>
+              <p class="small text-cj-muted">
+                本季精選全台特色工藝據點推出限定手作工作坊，邀請民眾深入工藝產地與職人工作室，詳細活動時程與報名規範請下載附件查閱。
+              </p>
+              <div class="pt-2 d-flex flex-column align-items-start gap-2">
+                <button type="button" onclick="alert('【原型互動】下載附件：活動時程')" class="btn btn-cj-outline btn-sm">
+                  <i class="bi bi-paperclip me-1" aria-hidden="true"></i>下載附件：活動時程
+                </button>
+                <button type="button" onclick="alert('【原型互動】下載附件：報名規範')" class="btn btn-cj-outline btn-sm">
+                  <i class="bi bi-paperclip me-1" aria-hidden="true"></i>下載附件：報名規範
+                </button>
+                <button type="button" onclick="window.open('https://www.ntcri.gov.tw/', '_blank', 'noopener,noreferrer')" class="btn btn-cj-outline btn-sm">
+                  <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>前往國立臺灣工藝研究發展中心官網
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 8. 工藝故事・列表頁 -->
+    <!-- ========================================================= -->
+    <section id="page-story-list" class="page-section d-none container py-4 py-lg-5">
+      <nav aria-label="麵包屑導覽" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+          <li class="breadcrumb-item"><a href="#home" onclick="event.preventDefault(); switchPage('home');" class="text-dark">首頁</a></li>
+          <li class="breadcrumb-item active text-cj-muted" aria-current="page">工藝故事</li>
+        </ol>
+      </nav>
+
+      <div class="bg-cj-surface border border-cj-ink p-3 p-lg-4 mb-4">
+        <div class="row g-2 mb-3">
+          <div class="col-12 col-lg-3"><select id="story-cat-select" class="craft-cat-select form-select" aria-label="工藝類別"><option value="">工藝類別（全部）</option></select></div>
+          <div class="col-12 col-lg-3"><input type="date" class="form-control" aria-label="起始日期" /></div>
+          <div class="col-12 col-lg-3"><input type="date" class="form-control" aria-label="結束日期" /></div>
+          <div class="col-12 col-lg-3"><input id="story-search-input" type="text" class="form-control" placeholder="搜尋工藝故事名稱" aria-label="搜尋工藝故事名稱" /></div>
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" onclick="filterList('story')" class="btn btn-cj-primary px-4">搜尋</button>
+          <button type="button" onclick="resetList('story')" class="btn btn-cj-outline">清除篩選條件</button>
+        </div>
+      </div>
+
+      <div id="story-empty" class="d-none bg-cj-surface border border-cj-ink p-5 text-center mb-4">
+        <p class="fw-bold mb-3">目前沒有資料，試試搜尋其他條件！</p>
+        <div><button type="button" onclick="resetList('story')" class="btn btn-cj-outline btn-sm">清除篩選條件</button></div>
+      </div>
+
+      <div id="story-cards" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4"></div>
+      <nav id="story-pagination-nav" aria-label="分頁導覽" class="d-flex flex-column align-items-center gap-2 pt-2"></nav>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 9. 工藝故事・內容頁（左欄僅保留一張與其他內容頁尺寸一致的 16:9 大圖，無縮圖列） -->
+    <!-- ========================================================= -->
+    <section id="page-story-detail" class="page-section d-none container py-4 py-lg-5 d-grid gap-5">
+      <nav aria-label="麵包屑導覽">
+        <ol class="breadcrumb small mb-0">
+          <li class="breadcrumb-item"><a href="#home" onclick="event.preventDefault(); switchPage('home');" class="text-dark">首頁</a></li>
+          <li class="breadcrumb-item"><a href="#story-list" onclick="event.preventDefault(); switchPage('story-list');" class="text-dark">工藝故事</a></li>
+          <li class="breadcrumb-item active text-cj-muted" aria-current="page">工藝故事內容頁</li>
+        </ol>
+      </nav>
+
+      <div class="detail-two-col-section">
+        <div class="detail-two-col-sticky-wrap bg-cj-surface border border-cj-ink p-3 p-lg-4">
+          <div class="row g-4 align-items-start">
+            <div class="col-12 col-lg-6 detail-left-fixed-col">
+              <div class="detail-main-media editorial-media-box border border-cj-ink d-flex align-items-center justify-content-center small fw-bold">
+                [ 16:9 故事代表圖 ]
+              </div>
+            </div>
+            <div class="col-12 col-lg-6 detail-right-scroll-col">
+              <div id="story-ai-translate-notice" class="d-none mb-3 p-2 px-3 small border border-cj-ink" style="background-color: var(--cj-terracotta-tint);" role="note">
+                <i class="bi bi-translate text-cj-terracotta me-2" aria-hidden="true"></i>
+                <span id="story-ai-notice-text"></span>
+              </div>
+
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span id="story-detail-cat" class="tag-cj-terracotta">漆藝</span>
+                <span id="story-detail-date" class="small text-cj-muted">2026 / 11 / 10</span>
+              </div>
+              <h1 id="story-detail-title" class="h4 fw-bold font-serif-editorial mb-3">一滴樹漆的時間重量：職人守候百道工序</h1>
+              <div class="pt-3 border-top border-cj-ink small text-cj-muted d-grid gap-3">
+                <h2 id="story-detail-subhead" class="h6 fw-bold font-serif-editorial text-dark mb-0">從樹林到餐桌的溫潤觸感</h2>
+                <p id="story-detail-p1" class="mb-0">天然漆需要適度的溫度與濕度才能慢慢硬化，每一次塗刷與打磨都是職人與時間的對話。</p>
+                <div class="editorial-media-box ratio-16x9-box border border-cj-ink d-flex align-items-center justify-content-center">
+                  [ 故事內文圖片 16:9 ]
+                </div>
+                <p id="story-detail-p2" class="mb-0">在日常生活的餐桌上，一只溫潤的漆器不僅耐用，更能隨著歲月使用越顯光澤。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom border-cj-ink">
+          <button type="button" onclick="switchPage('spot-list')" class="section-title-btn">
+            <span class="sec-num">SPOT</span>
+            <span id="story-detail-related-spot-title" class="sec-text">漆藝據點</span>
+            <span class="sec-arrow"><span class="sec-arrow-line"></span><i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+          </button>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" onclick="scrollCarousel('story-spot-track', -240)" class="carousel-ctrl-btn" aria-label="上一筆"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+            <button type="button" onclick="scrollCarousel('story-spot-track', 240)" class="carousel-ctrl-btn" aria-label="下一筆"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div id="story-spot-track" class="d-flex gap-3 overflow-x-auto no-scrollbar pb-1">
+          <div class="editorial-frameless-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box mb-2"></div><div class="small fw-bold card-title-link">漆藝據點 1</div></div>
+          <div class="editorial-frameless-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box mb-2"></div><div class="small fw-bold card-title-link">漆藝據點 2</div></div>
+          <div class="editorial-frameless-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box mb-2"></div><div class="small fw-bold card-title-link">漆藝據點 3</div></div>
+          <div class="editorial-frameless-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box mb-2"></div><div class="small fw-bold card-title-link">漆藝據點 4</div></div>
+          <div class="editorial-frameless-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box mb-2"></div><div class="small fw-bold card-title-link">漆藝據點 5</div></div>
+          <div class="editorial-frameless-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box mb-2"></div><div class="small fw-bold card-title-link">漆藝據點 6</div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom border-cj-ink">
+          <button type="button" onclick="switchPage('story-list')" class="section-title-btn">
+            <span class="sec-num">MORE</span>
+            <span class="sec-text">你可能喜歡的故事</span>
+            <span class="sec-arrow"><span class="sec-arrow-line"></span><i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+          </button>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" onclick="scrollCarousel('story-more-track', -240)" class="carousel-ctrl-btn" aria-label="上一筆"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+            <button type="button" onclick="scrollCarousel('story-more-track', 240)" class="carousel-ctrl-btn" aria-label="下一筆"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div id="story-more-track" class="d-flex gap-3 overflow-x-auto no-scrollbar pb-1">
+          <div class="story-editorial-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box"></div><div class="story-info-boxed small fw-bold story-card-title">最新故事 1</div></div>
+          <div class="story-editorial-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box"></div><div class="story-info-boxed small fw-bold story-card-title">最新故事 2</div></div>
+          <div class="story-editorial-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box"></div><div class="story-info-boxed small fw-bold story-card-title">最新故事 3</div></div>
+          <div class="story-editorial-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box"></div><div class="story-info-boxed small fw-bold story-card-title">最新故事 4</div></div>
+          <div class="story-editorial-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box"></div><div class="story-info-boxed small fw-bold story-card-title">最新故事 5</div></div>
+          <div class="story-editorial-card flex-shrink-0" style="width: 220px;"><div class="editorial-media-box ratio-16x9-box"></div><div class="story-info-boxed small fw-bold story-card-title">最新故事 6</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 10. 網站導覽 -->
+    <!-- ========================================================= -->
+    <section id="page-sitemap" class="page-section d-none container py-4 py-lg-5">
+      <nav aria-label="麵包屑導覽" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+          <li class="breadcrumb-item"><a href="#home" onclick="event.preventDefault(); switchPage('home');" class="text-dark">首頁</a></li>
+          <li class="breadcrumb-item active text-cj-muted" aria-current="page">網站導覽</li>
+        </ol>
+      </nav>
+
+      <div class="bg-cj-surface border border-cj-ink p-4 p-lg-5">
+        <h1 class="h4 fw-bold font-serif-editorial mb-3">網站導覽</h1>
+        <p class="small text-cj-muted mb-3">
+          本網站依無障礙網頁設計原則建置，網站的主要內容分為三大區塊：<br />
+          1. 上方功能區塊<br />
+          2. 中央內容區塊<br />
+          3. 下方功能區塊
+        </p>
+        <div class="bg-cj-alt border border-cj-ink p-3 p-lg-4 mb-4 small">
+          <div class="fw-bold mb-2">本網站的快速鍵﹝Accesskey﹞設定如下：</div>
+          <div>Alt+ U：上方選單連結區，此區塊列有本網站的主要選單、回首頁、網站導覽等。</div>
+          <div>Alt+ C：中間主要內容區，此區塊呈現網頁內容。</div>
+          <div>Alt+ Z：下方功能區，此區塊列有資訊安全政策、隱私權政策等連結。</div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" onclick="switchPage('home')" class="btn btn-cj-primary btn-sm">首頁</button>
+          <button type="button" onclick="switchPage('tour-list')" class="btn btn-cj-outline btn-sm">體驗行程</button>
+          <button type="button" onclick="switchPage('spot-list')" class="btn btn-cj-outline btn-sm">工藝據點</button>
+          <button type="button" onclick="switchPage('news-list')" class="btn btn-cj-outline btn-sm">最新消息</button>
+          <button type="button" onclick="switchPage('story-list')" class="btn btn-cj-outline btn-sm">工藝故事</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 11. 404 頁面 -->
+    <!-- ========================================================= -->
+    <section id="page-404" class="page-section d-none container py-5">
+      <div class="bg-cj-surface border border-cj-ink p-4 p-lg-5 text-center mx-auto my-lg-4" style="max-width: 640px; box-shadow: 8px 8px 0 rgba(26, 25, 23, 0.08);">
+        <div class="font-serif-editorial fw-bold text-cj-terracotta mb-2" style="font-size: clamp(3rem, 8vw, 4.75rem); line-height: 1; letter-spacing: 0.14em;">
+          404
+        </div>
+        <div class="small font-serif-editorial text-cj-muted mb-4" style="letter-spacing: 0.22em;">PAGE NOT FOUND</div>
+        <h1 class="h3 fw-bold font-serif-editorial mb-3">哎呀，這頁去旅行了！</h1>
+        <p class="small text-cj-muted mb-4">找不到這個頁面，讓我們繼續探索工藝的美好吧。</p>
+        <button type="button" onclick="switchPage('home')" class="btn btn-cj-primary px-4 py-2">
+          回首頁
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 12. 元件 Component 列表 -->
+    <!-- ========================================================= -->
+    <section id="page-components" class="page-section d-none container py-4 py-lg-5">
+      <nav aria-label="麵包屑導覽" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+          <li class="breadcrumb-item"><a href="#home" onclick="event.preventDefault(); switchPage('home');" class="text-dark">設計系統</a></li>
+          <li class="breadcrumb-item active text-cj-muted" aria-current="page">元件 Component 列表</li>
+        </ol>
+      </nav>
+
+      <div class="row row-cols-1 row-cols-lg-2 g-4 small">
+        <div class="col">
+          <div class="h-100 bg-cj-surface border border-cj-ink p-4">
+            <h2 class="h6 fw-bold font-serif-editorial mb-3">1. 經典設計規範：色彩系統與焦點狀態</h2>
+            <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+              <button type="button" class="btn btn-cj-primary btn-sm">主按鈕（墨黑）</button>
+              <button type="button" class="btn btn-cj-terracotta btn-sm">點綴按鈕（陶土）</button>
+              <button type="button" class="btn btn-cj-outline btn-sm" style="outline: 3px solid #A64B2A; outline-offset: 2px;">焦點狀態（Focus AA）</button>
+              <button type="button" disabled class="btn btn-cj-primary btn-sm">報名結束（Disabled）</button>
+              <button type="button" onclick="triggerLoading()" class="btn btn-cj-outline btn-sm">
+                <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>預覽 Loading 動畫
+              </button>
+              <button type="button" onclick="switchPage('404')" class="btn btn-cj-outline btn-sm">
+                預覽 404 頁面
+              </button>
+            </div>
+            <p class="text-cj-muted mb-0">全站採用 90 度直角幾何規範，溫潤米紙底色（#F6F3EC）搭配墨炭黑（#1A1917）與窯變陶土色（#A64B2A），符合 WCAG 2.1 AA 對比標準。</p>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="h-100 bg-cj-surface border border-cj-ink p-4">
+            <h2 class="h6 fw-bold font-serif-editorial mb-3">2. 工藝類別（12 項）與狀態標籤</h2>
+            <div class="d-flex flex-wrap gap-1 mb-3">
+              <span class="tag-cj-outline">陶瓷</span>
+              <span class="tag-cj-outline">木藝</span>
+              <span class="tag-cj-outline">金工</span>
+              <span class="tag-cj-outline">竹籐</span>
+              <span class="tag-cj-outline">纖維染織</span>
+              <span class="tag-cj-outline">玻璃</span>
+              <span class="tag-cj-outline">漆藝</span>
+              <span class="tag-cj-outline">石藝</span>
+              <span class="tag-cj-outline">皮革</span>
+              <span class="tag-cj-outline">紙藝</span>
+              <span class="tag-cj-outline">複合媒材</span>
+              <span class="tag-cj-outline">其他工藝</span>
+            </div>
+            <div class="d-flex flex-wrap gap-1 pt-2 border-top border-cj-subtle">
+              <span class="tag-cj-terracotta">開放報名</span>
+              <span class="tag-cj-muted">報名結束</span>
+              <span class="tag-cj-solid">半日遊 / 一日遊 / 二日遊 / 三日遊</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="h-100 bg-cj-surface border border-cj-ink p-4">
+            <h2 class="h6 fw-bold font-serif-editorial mb-3">3. 推薦路線站點連線（末站不凸線）& 旅客評論</h2>
+            <div class="mb-3">
+              <div class="route-step">
+                <span class="route-dot" aria-hidden="true"></span>
+                <span class="fw-bold text-decoration-underline">第 1 站 · 漆藝工坊</span>
+              </div>
+              <div class="route-step">
+                <span class="route-dot" aria-hidden="true"></span>
+                <span>第 2 站 · 在地文化老街（末站無凸線）</span>
+              </div>
+            </div>
+            <div class="review-bubble">
+              旅客評論方框樣式（無數字評分，純文字，單則上限 80 字超出顯示 ...）
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="h-100 bg-cj-surface border border-cj-ink p-4">
+            <h2 class="h6 fw-bold font-serif-editorial mb-3">4. 頁碼（共x筆在頁碼下方）& Bootstrap Icons</h2>
+            <div class="d-flex flex-column align-items-center gap-1 mb-3">
+              <ul class="pagination pagination-sm mb-0">
+                <li class="page-item"><button type="button" class="page-link bg-cj-surface text-dark border-cj-ink" aria-label="上一頁"><i class="bi bi-chevron-left"></i></button></li>
+                <li class="page-item active"><button type="button" class="page-link bg-dark border-cj-ink text-white fw-bold">1</button></li>
+                <li class="page-item"><button type="button" class="page-link bg-cj-surface text-dark border-cj-ink">2</button></li>
+                <li class="page-item"><button type="button" class="page-link bg-cj-surface text-dark border-cj-ink">3</button></li>
+                <li class="page-item"><button type="button" class="page-link bg-cj-surface text-dark border-cj-ink" aria-label="下一頁"><i class="bi bi-chevron-right"></i></button></li>
+              </ul>
+              <span class="text-cj-muted">共 18 筆</span>
+            </div>
+            <div class="d-flex flex-wrap gap-3 text-dark">
+              <span><i class="bi bi-calendar-event text-cj-terracotta me-1"></i>體驗時間</span>
+              <span><i class="bi bi-geo-alt-fill text-cj-terracotta me-1"></i>地點/地址</span>
+              <span><i class="bi bi-currency-dollar text-cj-terracotta me-1"></i>費用</span>
+              <span><i class="bi bi-telephone-fill text-cj-terracotta me-1"></i>電話</span>
+              <span><i class="bi bi-clock-fill text-cj-terracotta me-1"></i>開放時間</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 返回頂部按鈕 -->
+    <div class="container pt-3 pb-4 d-flex justify-content-end">
+      <button type="button" onclick="scrollToTop()" class="btn btn-cj-primary d-inline-flex align-items-center justify-content-center" style="width: 42px; height: 42px;" aria-label="回到頂部" title="回到頂部">
+        <i class="bi bi-arrow-up" aria-hidden="true"></i>
+      </button>
+    </div>
+  </main>
+
+  <!-- Global Footer (Alt+Z) -->
+  <footer class="bg-cj-surface border-top border-cj-ink py-4">
+    <div class="container small">
+      <a href="#Z" id="Z" accesskey="Z" title="下方功能區 (Alt+Z)" class="visually-hidden-focusable d-inline-block mb-2 text-dark text-decoration-none">:::</a>
+
+      <p class="fw-bold font-serif-editorial fs-6 text-dark mb-3" data-i18n="footer_slogan">
+        用一趟旅行，開啟工藝的無限可能。
+      </p>
+
+      <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+        <img src="https://craftjourney.ntcri.gov.tw/CraftJourney/assets/%E5%B7%A5%E8%97%9D%E4%B8%AD%E5%BF%83%E6%96%B0LOGO%202-DAsALm3v.png"
+             alt="國立臺灣工藝研究發展中心 Logo"
+             style="height: 36px; width: auto; object-fit: contain;" />
+        <span class="tag-cj-solid">無障礙 AA 標章</span>
+      </div>
+      <div class="text-cj-muted d-grid gap-1 mb-3">
+        <div>電話：(049)233-4141</div>
+        <div>傳真：(049)235-6613</div>
+        <div>地址：542020 南投縣草屯鎮中正路573號</div>
+        <div>© 國立臺灣工藝研究發展中心版權所有</div>
+      </div>
+      <div class="d-flex flex-wrap gap-3 fw-bold">
+        <a href="#copyright" onclick="event.preventDefault(); alert('著作權宣告');" class="text-dark text-decoration-none">著作權宣告</a>
+        <a href="#privacy" onclick="event.preventDefault(); showPrivacyToast();" class="text-dark text-decoration-none">隱私權保護</a>
+        <a href="#security" onclick="event.preventDefault(); alert('資訊安全');" class="text-dark text-decoration-none">資訊安全</a>
+        <a href="#opendata" onclick="event.preventDefault(); alert('網站資料開放宣告');" class="text-dark text-decoration-none">網站資料開放宣告</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 右下角隱私權 Toast -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
+    <div id="privacyToast" class="toast border border-cj-ink bg-cj-surface" style="box-shadow: 6px 6px 0 rgba(26, 25, 23, 0.12);" role="region" aria-live="polite" aria-atomic="true" data-bs-autohide="false">
+      <div class="toast-header text-white border-bottom border-cj-ink" style="background-color: var(--cj-ink);">
+        <i class="bi bi-shield-check text-cj-terracotta me-2" aria-hidden="true"></i>
+        <strong class="me-auto">隱私權與 Cookie 同意聲明</strong>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="關閉隱私權提示"></button>
+      </div>
+      <div class="toast-body small text-dark">
+        <p class="mb-3">
+          國立臺灣工藝研究發展中心「工藝行」為提供更佳的瀏覽與地圖服務體驗，使用必要的 Cookie。繼續瀏覽即表示您同意本網站之隱私權保護政策。
+        </p>
+        <div class="d-flex justify-content-end">
+          <button type="button" class="btn btn-cj-primary btn-sm px-3" data-bs-dismiss="toast">同意並繼續</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5.3.9 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Leaflet 1.9.4 JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    const i18nDict = {
+      zh: {
+        langLabel: '中文',
+        htmlLang: 'zh-Hant',
+        skip_to_main: '跳至主要內容區',
+        brand_name: '工藝行',
+        nav_tour: '體驗行程',
+        nav_spot: '工藝據點',
+        nav_news: '最新消息',
+        nav_story: '工藝故事',
+        nav_sitemap: '網站導覽',
+        nav_components: '元件列表',
+        org_name: '國立臺灣工藝研究發展中心',
+        hero_title: '工藝',
+        hero_sub: '是時間的沉澱，也是職人與土地對話的結晶。',
+        hero_scroll_down: '向下滑動 ↓',
+        search_heading: '嗨！想去哪走走？',
+        opt_city: '縣市',
+        opt_category: '工藝類別',
+        opt_service: '服務項目',
+        btn_find_spots: '尋找據點',
+        invitation_salutation: '親愛的旅客，',
+        invitation_copy: '<span class="letter-para">我們想邀請你走進隱身於巷弄、山林間的工作室。</span><span class="letter-para">在這裡，工藝不再是博物館裡的陳列品，而是有溫度的日常。</span>',
+        invitation_copy_plain: '我們想邀請你走進隱身於巷弄、山林間的工作室。在這裡，工藝不再是博物館裡的陳列品，而是有溫度的日常。',
+        sec_categories: '探索工藝類別',
+        sec_spots: '工藝據點',
+        sec_news: '最新消息',
+        sec_tours: '精選行程',
+        sec_stories: '工藝故事',
+        footer_slogan: '用一趟旅行，開啟工藝的無限可能。',
+        ai_notice: '本頁面內容由 AI 自動翻譯，僅供參考。'
+      },
+      en: {
+        langLabel: 'English',
+        htmlLang: 'en',
+        skip_to_main: 'Skip to main content',
+        brand_name: 'CraftJourney',
+        nav_tour: 'Experiences',
+        nav_spot: 'Craft Spots',
+        nav_news: 'News',
+        nav_story: 'Craft Stories',
+        nav_sitemap: 'Sitemap',
+        nav_components: 'Components',
+        org_name: 'National Taiwan Craft Research and Development Institute',
+        hero_title: 'CRAFT',
+        hero_sub: 'Is the sedimentation of time, and the dialogue between artisans and the land.',
+        hero_scroll_down: 'Scroll Down ↓',
+        search_heading: 'Where would you like to explore?',
+        opt_city: 'City / County',
+        opt_category: 'Craft Category',
+        opt_service: 'Services',
+        btn_find_spots: 'Find Spots',
+        invitation_salutation: 'Dear Traveler,',
+        invitation_copy: '<span class="letter-para">We would like to invite you to step into ateliers hidden within winding alleys and serene mountains.</span><span class="letter-para">Here, craft is no longer a silent museum exhibit but a vibrant, tactile part of daily life.</span>',
+        invitation_copy_plain: 'We would like to invite you to step into ateliers hidden within winding alleys and serene mountains. Here, craft is no longer a silent museum exhibit but a vibrant, tactile part of daily life.',
+        sec_categories: 'Explore Craft Categories',
+        sec_spots: 'Craft Spots',
+        sec_news: 'Latest News',
+        sec_tours: 'Featured Tours',
+        sec_stories: 'Craft Stories',
+        footer_slogan: 'Open infinite possibilities of craft through a journey.',
+        ai_notice: 'This page content was automatically translated by AI and is for reference only.'
+      },
+      ja: {
+        langLabel: '日本語',
+        htmlLang: 'ja',
+        skip_to_main: 'メインコンテンツへ移動',
+        brand_name: '工芸行',
+        nav_tour: '体験ツアー',
+        nav_spot: '工芸スポット',
+        nav_news: 'お知らせ',
+        nav_story: '工芸物語',
+        nav_sitemap: 'サイトマップ',
+        nav_components: 'コンポーネント',
+        org_name: '国立台湾工芸研究発展センター',
+        hero_title: '工芸',
+        hero_sub: 'それは時の積み重ねであり、職人と土地が紡ぐ対話の結晶。',
+        hero_scroll_down: '下にスクロール ↓',
+        search_heading: 'どの工芸の地へ旅に出ますか？',
+        opt_city: '県・市',
+        opt_category: '工芸カテゴリー',
+        opt_service: 'サービス内容',
+        btn_find_spots: 'スポットを探す',
+        invitation_salutation: '親愛なる旅人の皆様へ',
+        invitation_copy: '<span class="letter-para">路地裏や山あいにひっそりと佇む工房へ、足を踏み入れてみませんか。</span><span class="letter-para">ここでは、工芸は博物館に飾られた展示品ではなく、温もりあふれる日常そのものなのです。</span>',
+        invitation_copy_plain: '路地裏や山あいにひっそりと佇む工房へ、足を踏み入れてみませんか。ここでは、工芸は博物館に飾られた展示品ではなく、温もりあふれる日常そのものなのです。',
+        sec_categories: '工芸カテゴリーから探す',
+        sec_spots: '工芸スポット',
+        sec_news: 'お知らせ',
+        sec_tours: 'おすすめ体験',
+        sec_stories: '工芸物語',
+        footer_slogan: 'ひとつの旅から、工芸の無限の可能性をひらく。',
+        ai_notice: 'このページのコンテンツは AI によって自動翻訳されたものであり、参考情報として提供されています。'
+      }
+    };
+
+    const craftCategories = [
+      { name: '陶瓷', en: 'Ceramics', ja: '陶磁器', img: 'https://twcfile.ntcri.gov.tw/FS01/FilePath/artwork/relpic/d599a836-c3d8-4106-90ca-256c3394ca8f.jpg' },
+      { name: '木藝', en: 'Woodcraft', ja: '木工', img: 'https://twcfile.ntcri.gov.tw/FS01/FilePath/artwork/relpic/312a16d8-8cfd-4b7f-b061-25f48abc4271.jpg' },
+      { name: '金工', en: 'Metalwork', ja: '金工', img: 'https://twcfile.ntcri.gov.tw/FS01/FilePath/artwork/relpic/92556c26-99ef-4a00-869e-216fc71a3aa7.jpg' },
+      { name: '竹籐', en: 'Bamboo & Rattan', ja: '竹・籐細工', img: 'https://twcfile.ntcri.gov.tw/FS01/FilePath/artwork/relpic/d8097512-e269-4546-8579-b103ccb2e32b.jpg' },
+      { name: '纖維染織', en: 'Fiber & Dyeing', ja: '染織・繊維', img: 'https://twcfile.ntcri.gov.tw/FS01/FilePath/artwork/relpic/c007b367-e0bf-48bc-bc65-51d2101340cf.jpg' },
+      { name: '玻璃', en: 'Glassware', ja: 'ガラス工芸', img: 'https://twcfile.ntcri.gov.tw/FS01/FilePath/artwork/relpic/03257b2c-b1b3-41f1-99b8-9e75bd0b5657.jpg' },
+      { name: '漆藝', en: 'Lacquerware', ja: '漆芸', img: 'https://twcfile.ntcri.gov.tw/FS01/FilePath/artwork/relpic/3e4c94ce-1361-4a94-900d-4453012a8b69.jpg' },
+      { name: '石藝', en: 'Stone Carving', ja: '石芸', img: 'https://twcfile.ntcri.gov.tw/FS01/FilePath/artwork/relpic/baeb01b9-4a93-4d1a-bb3c-3f840663ce0b.jpeg' },
+      { name: '皮革', en: 'Leathercraft', ja: '革工芸', img: 'https://twcfile.ntcri.gov.tw/FS01/FilePath/artwork/relpic/e3caa0dd-c400-4a71-9ef5-70cde4a0bd84.jpg' },
+      { name: '紙藝', en: 'Papercraft', ja: '紙芸', img: 'https://twcfile.ntcri.gov.tw/FS01/FilePath/artwork/relpic/34957571-5d57-4f14-a058-f71f3ad20707.png' },
+      { name: '複合媒材', en: 'Mixed Media', ja: '複合素材', img: 'https://twcfile.ntcri.gov.tw/FS01/FilePath/artwork/relpic/d93bb6c5-c5d2-48bf-8e5f-f2e4fd2f417d.jpg' },
+      { name: '其他工藝', en: 'Other Crafts', ja: 'その他工芸', img: 'https://twcfile.ntcri.gov.tw/FS01/FilePath/artwork/relpic/bd5be999-1363-455b-8df9-1c3f14d799c9.jpeg' }
+    ];
+
+    const serviceItemsList = [
+      { zh: '遊程', en: 'Guided Tours', ja: 'ツアー' },
+      { zh: '體驗', en: 'Experiences', ja: '体験' },
+      { zh: '餐飲', en: 'Dining', ja: '飲食' },
+      { zh: '常規課程', en: 'Regular Courses', ja: '定期講座' },
+      { zh: '展售', en: 'Exhibition & Sales', ja: '展示・販売' },
+      { zh: '住宿', en: 'Accommodation', ja: '宿泊' },
+      { zh: '手作體驗', en: 'Hands-on Workshops', ja: '手作り体験' }
+    ];
+
+    const poiCategories = [
+      '臺灣工藝季',
+      '65工藝節職人體驗坊',
+      '街角工藝',
+      '工藝之家',
+      '周邊美食',
+      '景點推薦',
+      '周邊住宿'
+    ];
+
+    let currentLang = 'zh';
+    let currentStoryIndex = 0;
+
+    const tourActivitiesData = [
+      { title: '天然漆筷手作體驗課程', status: '開放報名', statusType: 'open', duration: '半日遊', date: '2026/12/01 - 2026/12/31', location: '南投縣草屯鎮', category: '漆藝', service: '手作體驗' },
+      { title: '花壇紅磚工藝體驗與走讀', status: '報名結束', statusType: 'ended', duration: '一日遊', date: '2026/10/01 - 2026/10/15', location: '彰化縣花壇鄉', category: '陶瓷', service: '遊程' },
+      { title: '花東原民工藝深度三日行', status: '開放報名', statusType: 'open', duration: '三日遊', date: '2026/12/20 - 2026/12/22', location: '花蓮縣・臺東縣', category: '纖維染織', service: '體驗' }
+    ];
+
+    // 推薦路線基本資訊地點統一為「縣市」
+    const tourRoutesData = [
+      { title: '宜蘭再發現 一起動手，來趟隱藏版的工藝旅行！', duration: '一日遊', location: '宜蘭縣', category: '木藝', service: '遊程' },
+      { title: '草屯漆藝與竹編慢旅一日散步', duration: '一日遊', location: '南投縣', category: '漆藝', service: '遊程' }
+    ];
+
+    const craftSpotsData = [
+      { title: '三義木雕博物館', city: '苗栗縣三義鄉神雕村廣聲新城88號', phone: '(037)876-009', hours: '週二至週日 09:00–17:00', category: '木藝', services: ['體驗', '展售'] },
+      { title: '蜻蜓雅築珠藝工作室', city: '屏東縣三地門鄉中正路二段9號', phone: '(08)799-2856', hours: '週二至週六 09:00–18:00', category: '玻璃', services: ['體驗', '餐飲'] },
+      { title: '金禾製造所', city: '南投縣草屯鎮太平路二段243巷12號', phone: '(049)231-5580', hours: '週三至週日 10:00–17:30', category: '金工', services: ['手作體驗'] },
+      { title: '山海染織坊', city: '臺東縣成功鎮中華路118號', phone: '(089)854-120', hours: '週四至週一 09:30–17:00', category: '纖維染織', services: ['餐飲', '體驗'] },
+      { title: '水里蛇窯陶藝文化園區', city: '南投縣水里鄉頂崁村水信路一段512巷21號', phone: '(049)277-0967', hours: '每日 08:30–17:00', category: '陶瓷', services: ['遊程', '展售'] },
+      { title: '竹山竹編工藝坊', city: '南投縣竹山鎮大明路486號', phone: '(049)264-8821', hours: '週二至週日 09:00–17:00', category: '竹籐', services: ['常規課程'] },
+      { title: '光山行漆藝工坊', city: '臺中市中區市府路141巷16號', phone: '(04)2229-3968', hours: '週二至週日 11:00–19:00', category: '漆藝', services: ['手作體驗', '展售'] },
+      { title: '二水螺溪石硯工坊', city: '彰化縣二水鄉光化村山腳路一段32巷10號', phone: '(04)879-3045', hours: '週二至週日 09:00–17:00', category: '石藝', services: ['展售'] },
+      { title: '府城手作皮革研究室', city: '臺南市中西區民權路二段64巷15號', phone: '(06)221-7742', hours: '週三至週日 12:00–20:00', category: '皮革', services: ['常規課程'] },
+      { title: '埔里廣興紙寮', city: '南投縣埔里鎮鐵山里鐵山路310號', phone: '(049)291-3037', hours: '每日 09:00–17:00', category: '紙藝', services: ['遊程', '手作體驗'] },
+      { title: '島嶼跨媒材實驗室', city: '臺北市大同區迪化街一段196號', phone: '(02)2557-9104', hours: '週二至週日 10:30–18:30', category: '複合媒材', services: ['展售'] },
+      { title: '宜蘭傳統工藝聚落', city: '宜蘭縣五結鄉親河路二段2號', phone: '(03)950-5321', hours: '每日 09:00–18:00', category: '其他工藝', services: ['住宿', '體驗'] },
+      { title: '鶯歌陶冶工坊', city: '新北市鶯歌區重慶街78號', phone: '(02)2678-4410', hours: '週二至週日 10:00–18:00', category: '陶瓷', services: ['手作體驗'] },
+      { title: '鹿港細木作工藝館', city: '彰化縣鹿港鎮中山路152號', phone: '(04)776-2819', hours: '週二至週日 09:00–17:00', category: '木藝', services: ['遊程', '展售'] }
+    ];
+
+    const newsListData = [
+      { category: '新聞公告', date: '2026 / 11 / 20', title: '探索島嶼記憶・開啟冬季工藝慢旅計畫正式啟動' },
+      { category: '活動資訊', date: '2026 / 11 / 05', title: '工藝中心「工藝行」秋季限定體驗活動開放報名' },
+      { category: '其他公告', date: '2026 / 10 / 20', title: '合作工藝據點招募與遊程上架說明' },
+      { category: '新聞公告', date: '2026 / 10 / 12', title: '2026 臺灣工藝季跨縣市職人工作坊圓滿落幕' },
+      { category: '活動資訊', date: '2026 / 09 / 28', title: '中秋工藝市集與夜訪工坊導覽場次公布' },
+      { category: '新聞公告', date: '2026 / 09 / 15', title: '國立臺灣工藝研究發展中心推出全新工藝旅行路線' },
+      { category: '活動資訊', date: '2026 / 09 / 02', title: '65工藝節職人體驗坊週末親子課程名額加開' },
+      { category: '其他公告', date: '2026 / 08 / 19', title: '工藝據點無障礙旅遊友善空間認證輔導公告' },
+      { category: '新聞公告', date: '2026 / 08 / 05', title: '傳統漆藝與當代生活器物特展巡迴開展' },
+      { category: '活動資訊', date: '2026 / 07 / 22', title: '暑期青年工藝見學營錄取名單與行前通知' },
+      { category: '其他公告', date: '2026 / 07 / 10', title: '網站多語系無障礙服務升級與意見回饋機制上線' },
+      { category: '新聞公告', date: '2026 / 06 / 26', title: '南投草屯工藝園區夏季夜遊與藍染體驗登場' },
+      { category: '活動資訊', date: '2026 / 06 / 11', title: '花東原民編織與木雕工藝走讀行程開放登記' },
+      { category: '其他公告', date: '2026 / 05 / 30', title: '115年度社區工藝扶植與街角工藝徵件簡章' }
+    ];
+
+    const storiesBase = [
+      {
+        zhOnlyDemo: true,
+        category: '漆藝',
+        date: '2026/11/10',
+        title: {
+          zh: '一滴樹漆的時間重量：職人守候百道工序',
+          en: 'The Weight of Time in a Drop of Tree Lacquer: Artisans Guarding a Hundred Steps',
+          ja: '一滴の樹漆に宿る時間の重み：百の工程を守る職人の手仕事'
+        },
+        subhead: {
+          zh: '從樹林到餐桌的溫潤觸感',
+          en: 'From Forest to Dining Table: A Warm, Tactile Touch',
+          ja: '森から食卓へ届く、ぬくもりのある手触り'
+        },
+        p1: {
+          zh: '天然漆需要適度的溫度與濕度才能慢慢硬化，每一次塗刷與打磨都是職人與時間的對話。',
+          en: 'Natural lacquer requires balanced temperature and humidity to cure slowly; every layer of brushing and polishing is a dialogue between the artisan and time.',
+          ja: '天然の漆は適切な温度と湿度の中でゆっくりと硬化します。塗り重ねと研ぎのひと手間ごとに、職人と時間との対話が刻まれます。'
+        },
+        p2: {
+          zh: '在日常生活的餐桌上，一只溫潤的漆器不僅耐用，更能隨著歲月使用越顯光澤。',
+          en: 'On the everyday dining table, a warm lacquerware vessel is not only durable, but grows ever more lustrous with years of daily use.',
+          ja: '日々の食卓において、ぬくもりある漆器は丈夫であるだけでなく、歳月とともに使い込むほどに艶を増していきます。'
+        }
+      },
+      { zhOnlyDemo: false, category: '陶瓷', date: '2026/11/02', title: { zh: '泥土與火的對話：山城窯火裡的日常器物' } },
+      { zhOnlyDemo: false, category: '纖維染織', date: '2026/10/25', title: { zh: '編織記憶的經緯：讓傳統紋樣走進新世代' } },
+      { zhOnlyDemo: false, category: '竹籐', date: '2026/10/18', title: { zh: '竹篾之間的柔韌哲學：山林裡的編織風景' } },
+      { zhOnlyDemo: false, category: '金工', date: '2026/10/09', title: { zh: '錘擊出的光影紋理：打銀老街的世代傳承' } },
+      { zhOnlyDemo: false, category: '其他工藝', date: '2026/09/28', title: { zh: '跨界媒材的工藝新語：當老技藝遇見當代設計' } }
+    ];
+
+    const extraStoryTitles = [
+      ['木藝', '2026/09/21', '鑿刀下的年輪記憶：三義木雕職人的雕刻日常'],
+      ['玻璃', '2026/09/14', '火焰中凝結的彩虹：排灣琉璃珠的古老圖騰'],
+      ['石藝', '2026/09/06', '濁水溪畔的墨香：螺溪石硯從採石到雕琢'],
+      ['皮革', '2026/08/29', '植鞣革的歲月色澤：一針一線縫製的生活陪伴'],
+      ['紙藝', '2026/08/20', '埔里山泉抄出的韌性：手工宣紙的七十二道工夫'],
+      ['複合媒材', '2026/08/12', '竹與漆的雙重奏：器物邊界上的當代實驗'],
+      ['陶瓷', '2026/08/03', '柴燒落灰的自然釉色：等待三天三夜的窯變驚喜'],
+      ['纖維染織', '2026/07/26', '藍靛缸裡的深海藍：大菁採藍與紮染的夏日詩篇'],
+      ['竹籐', '2026/07/18', '老籐椅的修復時光：讓陪伴家族半世紀的家具重生'],
+      ['漆藝', '2026/07/10', '蒔繪與螺鈿的微光：在漆黑底色上灑落星辰'],
+      ['木藝', '2026/07/01', '無釘榫接的結構之美：細木作裡的精準與溫度'],
+      ['金工', '2026/06/23', '紅銅壺的千錘百鍊：敲出能煮出甘甜水質的茶器'],
+      ['玻璃', '2026/06/15', '口吹玻璃的呼吸節奏：一千兩百度高溫下的瞬間塑形'],
+      ['石藝', '2026/06/07', '花蓮大理石的溫柔切面：石材邊角料變身生活器皿'],
+      ['皮革', '2026/05/29', '皮雕敲花裡的自然百態：將台灣山林刻進皮革紋理'],
+      ['紙藝', '2026/05/20', '構樹皮的纖維記憶：南島語族樹皮布與手工紙的對話'],
+      ['複合媒材', '2026/05/12', '金屬與陶瓷的異質結合：淬煉出剛柔並濟的茶席風景'],
+      ['其他工藝', '2026/05/04', '紅磚窯場的土地印記：從建築材料到生活美學器物'],
+      ['陶瓷', '2026/04/25', '青瓷開片的冰裂紋理：傾聽出窯瞬間清脆的樂音'],
+      ['木藝', '2026/04/16', '漂流木的新生故事：海岸線拾荒者的木作工作室'],
+      ['纖維染織', '2026/04/08', '香蕉絲織布的堅持：噶瑪蘭族世代相傳的指尖記憶'],
+      ['竹籐', '2026/03/30', '竹編燈罩的光影魔術：為現代居家點亮溫潤夜晚'],
+      ['金工', '2026/03/21', '錫器鑄造的銀白光澤：鹿港老街裡的百年打錫聲'],
+      ['漆藝', '2026/03/12', '蓬萊塗的繽紛記憶：重現台灣漆藝黃金年代的色彩'],
+      ['玻璃', '2026/03/03', '回收玻璃的永續再生：春池窯爐裡的綠色工藝革命']
+    ];
+
+    const craftStoriesData = [
+      ...storiesBase,
+      ...extraStoryTitles.map(([category, date, title]) => ({
+        zhOnlyDemo: false,
+        category,
+        date,
+        title: { zh: title }
+      }))
+    ];
+
+    const paginationState = {
+      tour: { page: 1, perPage: 6, tab: 'activity' },
+      spot: { page: 1, perPage: 6 },
+      news: { page: 1, perPage: 6 },
+      story: { page: 1, perPage: 6 }
+    };
+
+    function populateCategorySelects() {
+      document.querySelectorAll('.craft-cat-select').forEach(sel => {
+        const firstOpt = sel.options[0];
+        const prevVal = sel.value;
+        sel.innerHTML = '';
+        sel.appendChild(firstOpt);
+        craftCategories.forEach(cat => {
+          const opt = document.createElement('option');
+          opt.value = cat.name;
+          opt.textContent = currentLang === 'en' ? cat.en : (currentLang === 'ja' ? cat.ja : cat.name);
+          sel.appendChild(opt);
+        });
+        sel.value = prevVal;
+      });
+    }
+
+    function populateServiceSelects() {
+      document.querySelectorAll('.service-item-select').forEach(sel => {
+        const firstOpt = sel.options[0];
+        const prevVal = sel.value;
+        sel.innerHTML = '';
+        sel.appendChild(firstOpt);
+        serviceItemsList.forEach(srv => {
+          const opt = document.createElement('option');
+          opt.value = srv.zh;
+          opt.textContent = currentLang === 'en' ? srv.en : (currentLang === 'ja' ? srv.ja : srv.zh);
+          sel.appendChild(opt);
+        });
+        sel.value = prevVal;
+      });
+    }
+
+    function renderHomeCategories() {
+      const catGrid = document.getElementById('home-craft-category-grid');
+      catGrid.innerHTML = craftCategories.map(cat => {
+        const displayName = currentLang === 'en' ? cat.en : (currentLang === 'ja' ? cat.ja : cat.name);
+        return `
+          <div class="col">
+            <button type="button"
+                    onclick="goToSpotListByCategory('${cat.name}')"
+                    class="craft-cat-item w-100 d-flex flex-column align-items-center">
+              <div class="craft-cat-circle mb-2">
+                <img src="${cat.img}" alt="${displayName}" loading="lazy" />
+              </div>
+              <span class="craft-cat-name fw-bold text-dark">${displayName}</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPoiFilterButtons() {
+      const groups = [
+        { containerId: 'tour-poi-btn-group', statusId: 'tour-map-status', mapKey: 'tour' },
+        { containerId: 'spot-poi-btn-group', statusId: 'spot-detail-map-status', mapKey: 'spotDetail' }
+      ];
+      groups.forEach(({ containerId, statusId, mapKey }) => {
+        const wrap = document.getElementById(containerId);
+        if (!wrap) return;
+        const buttonsHtml = poiCategories.map((label) => `
+          <div class="col">
+            <button type="button"
+                    class="btn btn-sm poi-filter-btn w-100 py-2 px-2 d-flex align-items-center justify-content-between"
+                    aria-pressed="false"
+                    onclick="selectPoiButton(this, '${containerId}', '${statusId}', '${label}', '${mapKey}')">
+              <span>${label}</span>
+              <i class="bi bi-geo-alt small opacity-75" aria-hidden="true"></i>
+            </button>
+          </div>
+        `).join('');
+
+        const clearBtnHtml = `
+          <div class="col">
+            <button type="button"
+                    class="btn btn-sm btn-cj-outline w-100 py-2 px-2 d-flex align-items-center justify-content-between"
+                    onclick="clearPoiSelection('${containerId}', '${statusId}', '${mapKey}')">
+              <span>清除篩選條件</span>
+              <i class="bi bi-x-circle small" aria-hidden="true"></i>
+            </button>
+          </div>
+        `;
+        wrap.innerHTML = buttonsHtml + clearBtnHtml;
+      });
+    }
+
+    function selectPoiButton(btn, containerId, statusId, label, mapKey) {
+      const wrap = document.getElementById(containerId);
+      const statusEl = document.getElementById(statusId);
+      if (btn.classList.contains('is-selected')) return;
+
+      wrap.querySelectorAll('.poi-filter-btn').forEach(b => {
+        b.classList.remove('is-selected');
+        b.setAttribute('aria-pressed', 'false');
+      });
+
+      btn.classList.add('is-selected');
+      btn.setAttribute('aria-pressed', 'true');
+      statusEl.textContent = `地圖顯示分類圖標：${label}`;
+      updateMapPoiMarkers(mapKey, label);
+      requestAnimationFrame(() => updateDetailTwoColMetrics());
+    }
+
+    function clearPoiSelection(containerId, statusId, mapKey) {
+      const wrap = document.getElementById(containerId);
+      const statusEl = document.getElementById(statusId);
+      wrap.querySelectorAll('.poi-filter-btn').forEach(b => {
+        b.classList.remove('is-selected');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      statusEl.textContent = '尚未選擇周邊景點分類';
+      updateMapPoiMarkers(mapKey, null);
+      requestAnimationFrame(() => updateDetailTwoColMetrics());
+    }
+
+    function renderPagination(navId, totalItems, currentPage, perPage, onPageChangeFnName) {
+      const nav = document.getElementById(navId);
+      if (!nav) return;
+
+      const totalPages = Math.max(1, Math.ceil(totalItems / perPage));
+      const safePage = Math.min(Math.max(1, currentPage), totalPages);
+
+      let startPage = Math.max(1, safePage - 2);
+      let endPage = Math.min(totalPages, startPage + 4);
+      if (endPage - startPage < 4) {
+        startPage = Math.max(1, endPage - 4);
+      }
+
+      let pagesHtml = '';
+      for (let p = startPage; p <= endPage; p++) {
+        const isActive = p === safePage;
+        pagesHtml += `
+          <li class="page-item ${isActive ? 'active' : ''}">
+            <button type="button"
+                    onclick="${onPageChangeFnName}(${p})"
+                    class="page-link ${isActive ? 'bg-dark border-cj-ink text-white fw-bold' : 'bg-cj-surface text-dark border-cj-ink'}"
+                    ${isActive ? 'aria-current="page"' : ''}>
+              ${p}
+            </button>
+          </li>
+        `;
+      }
+
+      nav.innerHTML = `
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item ${safePage <= 1 ? 'disabled' : ''}">
+            <button type="button"
+                    onclick="${onPageChangeFnName}(${safePage - 1})"
+                    class="page-link bg-cj-surface text-dark border-cj-ink"
+                    aria-label="上一頁"
+                    ${safePage <= 1 ? 'disabled' : ''}>
+              <i class="bi bi-chevron-left" aria-hidden="true"></i>
+            </button>
+          </li>
+          ${pagesHtml}
+          <li class="page-item ${safePage >= totalPages ? 'disabled' : ''}">
+            <button type="button"
+                    onclick="${onPageChangeFnName}(${safePage + 1})"
+                    class="page-link bg-cj-surface text-dark border-cj-ink"
+                    aria-label="下一頁"
+                    ${safePage >= totalPages ? 'disabled' : ''}>
+              <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </button>
+          </li>
+        </ul>
+        <span class="small text-cj-muted">共 ${totalItems} 筆</span>
+      `;
+    }
+
+    function renderTourList(page = 1) {
+      paginationState.tour.page = page;
+      const tab = paginationState.tour.tab;
+      const keyword = (document.getElementById('tour-search-input')?.value || '').trim();
+      const catFilter = document.getElementById('tour-cat-select')?.value || '';
+      const srvFilter = document.getElementById('tour-service-select')?.value || '';
+
+      const actContainer = document.getElementById('tour-act-cards');
+      const routeContainer = document.getElementById('tour-route-cards');
+      const emptyBox = document.getElementById('tour-empty');
+
+      const sourceList = tab === 'activity' ? tourActivitiesData : tourRoutesData;
+      const filtered = sourceList.filter(item => {
+        const matchKey = !keyword || item.title.includes(keyword) || item.location.includes(keyword);
+        const matchCat = !catFilter || item.category === catFilter;
+        const matchSrv = !srvFilter || item.service === srvFilter;
+        return matchKey && matchCat && matchSrv;
+      });
+
+      if (filtered.length === 0) {
+        emptyBox.classList.remove('d-none');
+        actContainer.classList.add('d-none');
+        routeContainer.classList.add('d-none');
+        renderPagination('tour-pagination-nav', 0, 1, paginationState.tour.perPage, 'changeTourPage');
+        return;
+      }
+
+      emptyBox.classList.add('d-none');
+      const perPage = paginationState.tour.perPage;
+      const start = (page - 1) * perPage;
+      const pageItems = filtered.slice(start, start + perPage);
+
+      if (tab === 'activity') {
+        actContainer.classList.remove('d-none');
+        routeContainer.classList.add('d-none');
+        actContainer.innerHTML = pageItems.map(item => `
+          <div class="col">
+            <div onclick="switchPage('tour-detail'); setTourDetailType('${item.statusType}');" role="button" tabindex="0" class="card h-100 bg-cj-surface border border-cj-ink">
+              <div class="editorial-media-box ratio-16x9-box border-bottom border-cj-ink d-flex align-items-center justify-content-center small">[ 16:9 代表圖 ]</div>
+              <div class="card-body p-3">
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="${item.statusType === 'open' ? 'tag-cj-terracotta' : 'tag-cj-muted'}">${item.status}</span>
+                  <span class="tag-cj-outline">${item.duration}</span>
+                </div>
+                <h3 class="h6 fw-bold mb-2">${item.title}</h3>
+                <div class="small text-cj-muted">
+                  <div>${item.date}</div>
+                  <div>${item.location}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        routeContainer.classList.remove('d-none');
+        actContainer.classList.add('d-none');
+        routeContainer.innerHTML = pageItems.map(item => `
+          <div class="col">
+            <div onclick="switchPage('tour-detail'); setTourDetailType('route', '${item.location}');" role="button" tabindex="0" class="card h-100 bg-cj-surface border border-cj-ink">
+              <div class="editorial-media-box ratio-16x9-box border-bottom border-cj-ink d-flex align-items-center justify-content-center small">[ 16:9 代表圖 ]</div>
+              <div class="card-body p-3">
+                <div class="d-flex justify-content-end mb-2">
+                  <span class="tag-cj-outline">${item.duration}</span>
+                </div>
+                <h3 class="h6 fw-bold mb-2">${item.title}</h3>
+                <div class="small text-cj-muted"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>${item.location}</div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      renderPagination('tour-pagination-nav', filtered.length, page, perPage, 'changeTourPage');
+    }
+
+    function changeTourPage(p) {
+      renderTourList(p);
+      document.getElementById('page-tour-list').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderSpotCards(page = 1) {
+      paginationState.spot.page = page;
+      const filterCategory = document.getElementById('spot-cat-select')?.value || '';
+      const filterService = document.getElementById('spot-service-select')?.value || '';
+      const keyword = (document.getElementById('spot-search-input')?.value || '').trim();
+
+      const container = document.getElementById('spot-cards');
+      const emptyBox = document.getElementById('spot-empty');
+      const badgeWrap = document.getElementById('spot-active-filter-badge');
+      const badgeText = document.getElementById('spot-active-filter-text');
+
+      const filtered = craftSpotsData.filter(item => {
+        const matchCat = !filterCategory || item.category === filterCategory;
+        const matchSrv = !filterService || item.services.includes(filterService);
+        const matchKey = !keyword || item.title.includes(keyword) || item.city.includes(keyword) || item.category.includes(keyword);
+        return matchCat && matchSrv && matchKey;
+      });
+
+      if (filterCategory) {
+        badgeWrap.classList.remove('d-none');
+        badgeText.textContent = filterCategory;
+      } else {
+        badgeWrap.classList.add('d-none');
+        badgeText.textContent = '';
+      }
+
+      if (filtered.length === 0) {
+        emptyBox.classList.remove('d-none');
+        container.classList.add('d-none');
+        renderPagination('spot-pagination-nav', 0, 1, paginationState.spot.perPage, 'changeSpotPage');
+        if (typeof refreshSpotListMapPins === 'function') refreshSpotListMapPins([]);
+        return;
+      }
+
+      emptyBox.classList.add('d-none');
+      container.classList.remove('d-none');
+
+      const perPage = paginationState.spot.perPage;
+      const start = (page - 1) * perPage;
+      const pageItems = filtered.slice(start, start + perPage);
+
+      container.innerHTML = pageItems.map(spot => `
+        <div class="col">
+          <div onclick="switchPage('spot-detail')" role="button" tabindex="0" class="card h-100 bg-cj-surface border border-cj-ink">
+            <div class="editorial-media-box ratio-16x9-box border-bottom border-cj-ink d-flex align-items-center justify-content-center small">[ 16:9 代表圖 ]</div>
+            <div class="card-body p-3">
+              <h3 class="h6 fw-bold mb-1">${spot.title}</h3>
+              <div class="small text-cj-muted mb-2">${spot.city}</div>
+              <div class="d-flex flex-wrap gap-1">
+                <span class="tag-cj-solid">${spot.category}</span>
+                ${spot.services.map(s => `<span class="tag-cj-outline">${s}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      renderPagination('spot-pagination-nav', filtered.length, page, perPage, 'changeSpotPage');
+      if (typeof refreshSpotListMapPins === 'function') refreshSpotListMapPins(filtered);
+    }
+
+    function changeSpotPage(p) {
+      renderSpotCards(p);
+      document.getElementById('page-spot-list').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderNewsList(page = 1) {
+      paginationState.news.page = page;
+      const catFilter = document.getElementById('news-cat-select')?.value || '';
+      const keyword = (document.getElementById('news-search-input')?.value || '').trim();
+
+      const container = document.getElementById('news-cards');
+      const emptyBox = document.getElementById('news-empty');
+
+      const filtered = newsListData.filter(item => {
+        const matchCat = !catFilter || item.category === catFilter;
+        const matchKey = !keyword || item.title.includes(keyword);
+        return matchCat && matchKey;
+      });
+
+      if (filtered.length === 0) {
+        emptyBox.classList.remove('d-none');
+        container.classList.add('d-none');
+        renderPagination('news-pagination-nav', 0, 1, paginationState.news.perPage, 'changeNewsPage');
+        return;
+      }
+
+      emptyBox.classList.add('d-none');
+      container.classList.remove('d-none');
+
+      const perPage = paginationState.news.perPage;
+      const start = (page - 1) * perPage;
+      const pageItems = filtered.slice(start, start + perPage);
+
+      container.innerHTML = pageItems.map(item => `
+        <button type="button" onclick="switchPage('news-detail')" class="editorial-news-row text-start p-3 p-lg-4">
+          <div class="d-flex align-items-center justify-content-between mb-1">
+            <span class="tag-cj-solid">${item.category}</span>
+            <span class="small text-cj-muted">${item.date}</span>
+          </div>
+          <h3 class="h6 fw-bold mb-0 text-dark news-row-title">${item.title}</h3>
+        </button>
+      `).join('');
+
+      renderPagination('news-pagination-nav', filtered.length, page, perPage, 'changeNewsPage');
+    }
+
+    function changeNewsPage(p) {
+      renderNewsList(p);
+      document.getElementById('page-news-list').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderStoryList(page = 1) {
+      paginationState.story.page = page;
+      const catFilter = document.getElementById('story-cat-select')?.value || '';
+      const keyword = (document.getElementById('story-search-input')?.value || '').trim();
+
+      const container = document.getElementById('story-cards');
+      const emptyBox = document.getElementById('story-empty');
+
+      const filtered = craftStoriesData.filter(item => {
+        const matchCat = !catFilter || item.category === catFilter;
+        const matchKey = !keyword || item.title.zh.includes(keyword);
+        return matchCat && matchKey;
+      });
+
+      if (filtered.length === 0) {
+        emptyBox.classList.remove('d-none');
+        container.classList.add('d-none');
+        renderPagination('story-pagination-nav', 0, 1, paginationState.story.perPage, 'changeStoryPage');
+        return;
+      }
+
+      emptyBox.classList.add('d-none');
+      container.classList.remove('d-none');
+
+      const perPage = paginationState.story.perPage;
+      const start = (page - 1) * perPage;
+      const pageItems = filtered.slice(start, start + perPage);
+
+      container.innerHTML = pageItems.map((story) => {
+        const globalIdx = craftStoriesData.indexOf(story);
+        return `
+          <div class="col">
+            <article onclick="openStoryDetail(${globalIdx})" role="button" tabindex="0" class="story-editorial-card h-100 d-flex flex-column">
+              <div class="editorial-media-box ratio-16x9-box d-flex align-items-center justify-content-center small">[ 16:9 代表圖 ]</div>
+              <div class="story-info-boxed flex-grow-1 d-flex flex-column justify-content-between">
+                <h3 class="h6 fw-bold story-card-title line-clamp-2 mb-2">${story.title.zh}</h3>
+                <div class="d-flex align-items-center justify-content-between">
+                  <span class="tag-cj-outline">${story.category}</span>
+                  <span class="small text-cj-muted">${story.date}</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        `;
+      }).join('');
+
+      renderPagination('story-pagination-nav', filtered.length, page, perPage, 'changeStoryPage');
+    }
+
+    function changeStoryPage(p) {
+      renderStoryList(p);
+      document.getElementById('page-story-list').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function openStoryDetail(storyIndex = 0) {
+      currentStoryIndex = storyIndex;
+      updateStoryDetailContent();
+      switchPage('story-detail');
+    }
+
+    function updateStoryDetailContent() {
+      const story = craftStoriesData[currentStoryIndex] || craftStoriesData[0];
+      const noticeBox = document.getElementById('story-ai-translate-notice');
+      const noticeText = document.getElementById('story-ai-notice-text');
+      const pack = i18nDict[currentLang] || i18nDict.zh;
+
+      if (story.zhOnlyDemo && (currentLang === 'en' || currentLang === 'ja')) {
+        noticeBox.classList.remove('d-none');
+        noticeText.textContent = pack.ai_notice;
+      } else {
+        noticeBox.classList.add('d-none');
+      }
+
+      document.getElementById('story-detail-cat').textContent = story.category;
+      document.getElementById('story-detail-date').textContent = story.date;
+      document.getElementById('story-detail-related-spot-title').textContent = `${story.category}據點`;
+
+      if (story.zhOnlyDemo) {
+        document.getElementById('story-detail-title').textContent = story.title[currentLang] || story.title.zh;
+        document.getElementById('story-detail-subhead').textContent = story.subhead[currentLang] || story.subhead.zh;
+        document.getElementById('story-detail-p1').textContent = story.p1[currentLang] || story.p1.zh;
+        document.getElementById('story-detail-p2').textContent = story.p2[currentLang] || story.p2.zh;
+      } else {
+        document.getElementById('story-detail-title').textContent = story.title.zh;
+        document.getElementById('story-detail-subhead').textContent = `走進${story.category}職人的創作現場`;
+        document.getElementById('story-detail-p1').textContent = '透過雙手反覆淬煉與自然材質對話，每件工藝作品都承載著地方風土與時間的溫度。';
+        document.getElementById('story-detail-p2').textContent = '歡迎親自造訪工藝工作室，感受職人專注細節的職人精神。';
+      }
+    }
+
+    function goToSpotListByCategory(categoryName) {
+      switchPage('spot-list');
+      const spotCatSelect = document.getElementById('spot-cat-select');
+      if (spotCatSelect) {
+        spotCatSelect.value = categoryName;
+      }
+      document.getElementById('spot-search-input').value = '';
+      renderSpotCards(1);
+    }
+
+    function searchSpotsFromHome() {
+      const selectedCat = document.getElementById('home-cat-select').value;
+      const selectedService = document.querySelector('#page-home .service-item-select').value;
+      switchPage('spot-list');
+      document.getElementById('spot-cat-select').value = selectedCat;
+      document.getElementById('spot-service-select').value = selectedService;
+      document.getElementById('spot-search-input').value = '';
+      renderSpotCards(1);
+    }
+
+    function scrollToHomeSearch() {
+      const target = document.getElementById('home-search-section');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    // 邀請函區：進入區塊後過兩秒（2000ms）即開始動效展演
+    const invitationSection = document.getElementById('invitation-section');
+    let invitationDelayTimer = null;
+
+    function scheduleInvitationAnimation(delayMs = 2000) {
+      if (!invitationSection) return;
+      if (invitationDelayTimer) {
+        clearTimeout(invitationDelayTimer);
+        invitationDelayTimer = null;
+      }
+      invitationSection.classList.remove('is-inview');
+      void invitationSection.offsetWidth;
+      invitationDelayTimer = setTimeout(() => {
+        invitationSection.classList.add('is-inview');
+        invitationDelayTimer = null;
+      }, delayMs);
+    }
+
+    const invitationObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !invitationSection.dataset.invTriggered) {
+          invitationSection.dataset.invTriggered = '1';
+          scheduleInvitationAnimation(2000);
+        }
+      });
+    }, { threshold: 0.25 });
+
+    if (invitationSection) {
+      invitationObserver.observe(invitationSection);
+    }
+
+    function syncHeaderHeightVar() {
+      const header = document.querySelector('header.sticky-top');
+      if (header) {
+        document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+      }
+    }
+
+    let privacyToastInstance = null;
+    document.addEventListener('DOMContentLoaded', () => {
+      syncHeaderHeightVar();
+      populateCategorySelects();
+      populateServiceSelects();
+      renderHomeCategories();
+      renderPoiFilterButtons();
+      renderTourList(1);
+      renderSpotCards(1);
+      renderNewsList(1);
+      renderStoryList(1);
+      updateStoryDetailContent();
+      updateStickyCtaSpacing();
+      initDetailTwoColScrollBehavior();
+      updateDetailTwoColMetrics();
+
+      const toastEl = document.getElementById('privacyToast');
+      if (toastEl) {
+        privacyToastInstance = bootstrap.Toast.getOrCreateInstance(toastEl, { autohide: false });
+        privacyToastInstance.show();
+      }
+    });
+
+    function showPrivacyToast() {
+      if (privacyToastInstance) {
+        privacyToastInstance.show();
+      }
+    }
+
+    function updateStickyCtaSpacing() {
+      const tourPage = document.getElementById('page-tour-detail');
+      const stickyCta = document.getElementById('tour-sticky-cta');
+      const isTourDetailVisible = tourPage && !tourPage.classList.contains('d-none');
+      const isCtaVisible = stickyCta && !stickyCta.classList.contains('d-none');
+      if (isTourDetailVisible && isCtaVisible) {
+        document.body.style.paddingBottom = (stickyCta.offsetHeight + 8) + 'px';
+      } else {
+        document.body.style.paddingBottom = '0px';
+      }
+    }
+
+    function switchPage(pageId) {
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('d-none'));
+      const target = document.getElementById('page-' + pageId);
+      if (target) target.classList.remove('d-none');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      requestAnimationFrame(() => {
+        syncHeaderHeightVar();
+        updateStickyCtaSpacing();
+        updateDetailTwoColMetrics();
+        if (pageId === 'tour-detail') initTourLeafletMap();
+        if (pageId === 'spot-detail') initSpotDetailLeafletMap();
+        if (pageId === 'spot-list' && document.getElementById('spot-map-switch')?.checked) {
+          initOrRefreshSpotListMap();
+        }
+      });
+    }
+
+    function selectLang(langKey) {
+      const pack = i18nDict[langKey] || i18nDict.zh;
+      currentLang = langKey;
+      document.documentElement.lang = pack.htmlLang;
+      document.querySelectorAll('.lang-label').forEach(el => el.textContent = pack.langLabel);
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (pack[key]) el.textContent = pack[key];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const key = el.getAttribute('data-i18n-html');
+        if (pack[key]) el.innerHTML = pack[key];
+      });
+
+      populateCategorySelects();
+      populateServiceSelects();
+      renderHomeCategories();
+      updateStoryDetailContent();
+    }
+
+    function triggerLoading() {
+      const overlay = document.getElementById('loading-overlay');
+      const track = document.getElementById('loading-track');
+      const steps = ['工藝', '體驗', '旅行', '100%'];
+      const isDesktop = window.innerWidth >= 992;
+
+      track.innerHTML = steps.map((label, idx) => `
+        <div class="dot-step d-flex flex-column flex-lg-row align-items-center gap-2" style="animation-delay: ${idx * 0.25}s">
+          <span class="px-3 py-1 ${idx === 3 ? 'tag-cj-terracotta' : 'bg-cj-surface border border-cj-ink text-dark'} small fw-bold">
+            ${label}
+          </span>
+          ${idx < 3 ? `<span class="text-dark fw-bold small">${isDesktop ? '———' : '│'}</span>` : ''}
+        </div>
+      `).join('');
+
+      overlay.classList.remove('d-none');
+      overlay.classList.add('d-flex');
+      setTimeout(() => {
+        overlay.classList.add('d-none');
+        overlay.classList.remove('d-flex');
+      }, 1850);
+    }
+
+    // 動態填入據點／周邊景點資料並開啟置中 Bootstrap Modal
+    const popupDataRegistry = {
+      '漆藝工坊': {
+        imgLabel: '[ 16:9 漆藝工坊代表圖 ]',
+        tags: [{ text: '漆藝', solid: true }, { text: '體驗' }, { text: '導覽' }],
+        address: '南投縣草屯鎮中正路573號',
+        phone: '(049)233-4141',
+        hours: '週二至週日 09:00–17:00',
+        showDetailBtn: true
+      },
+      '天然漆筷手作工坊': {
+        imgLabel: '[ 16:9 天然漆筷手作工坊 ]',
+        tags: [{ text: '漆藝', solid: true }, { text: '手作體驗' }],
+        address: '南投縣草屯鎮中正路573號',
+        phone: '(049)233-4141',
+        hours: '週二至週日 09:00–17:00',
+        showDetailBtn: true
+      }
+    };
+
+    function buildSpotPopupRecord(title, extraPoiMeta = null) {
+      if (popupDataRegistry[title]) return popupDataRegistry[title];
+      const matchedSpot = craftSpotsData.find(s => s.title === title);
+      if (matchedSpot) {
+        return {
+          imgLabel: `[ 16:9 ${matchedSpot.title} ]`,
+          tags: [
+            { text: matchedSpot.category, solid: true },
+            ...matchedSpot.services.map(srv => ({ text: srv }))
+          ],
+          address: matchedSpot.city,
+          phone: matchedSpot.phone || '(049)233-4141',
+          hours: matchedSpot.hours || '週二至週日 09:00–17:00',
+          showDetailBtn: true
+        };
+      }
+      if (extraPoiMeta) {
+        return {
+          imgLabel: `[ 16:9 ${title} ]`,
+          tags: [{ text: extraPoiMeta.category, solid: true }, { text: '周邊順遊' }],
+          address: extraPoiMeta.address || '南投縣草屯鎮周邊',
+          phone: extraPoiMeta.phone || '(049)233-4141',
+          hours: extraPoiMeta.hours || '依各場域公告開放',
+          showDetailBtn: false
+        };
+      }
+      return {
+        imgLabel: `[ 16:9 ${title} ]`,
+        tags: [{ text: '工藝據點', solid: true }, { text: '體驗' }],
+        address: '南投縣草屯鎮中正路573號',
+        phone: '(049)233-4141',
+        hours: '週二至週日 09:00–17:00',
+        showDetailBtn: true
+      };
+    }
+
+    function openSpotPopup(title, extraPoiMeta = null) {
+      const info = buildSpotPopupRecord(title, extraPoiMeta);
+      document.getElementById('popup-spot-title').textContent = title;
+      document.getElementById('popup-spot-img-label').textContent = info.imgLabel;
+      document.getElementById('popup-spot-tags').innerHTML = info.tags
+        .map(t => `<span class="${t.solid ? 'tag-cj-solid' : 'tag-cj-outline'}">${t.text}</span>`)
+        .join('');
+      document.getElementById('popup-spot-meta').innerHTML = `
+        <li><i class="bi bi-geo-alt-fill text-cj-terracotta me-1" aria-hidden="true"></i><span class="visually-hidden">地址：</span>${info.address}</li>
+        <li><i class="bi bi-telephone-fill text-cj-terracotta me-1" aria-hidden="true"></i><span class="visually-hidden">電話：</span>${info.phone}</li>
+        <li><i class="bi bi-clock-fill text-cj-terracotta me-1" aria-hidden="true"></i><span class="visually-hidden">開放時間：</span>${info.hours}</li>
+      `;
+      const actionBox = document.getElementById('popup-spot-actions');
+      if (actionBox) {
+        actionBox.classList.toggle('d-none', !info.showDetailBtn);
+      }
+
+      const modalEl = document.getElementById('spotPopupModal');
+      bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function scrollCarousel(trackId, offset) {
+      document.getElementById(trackId).scrollBy({ left: offset, behavior: 'smooth' });
+    }
+
+    // 點擊左欄下方小矩形按鈕切換上方大圖與選中框線狀態
+    function selectDetailThumb(btn, targetId, label) {
+      const mainImg = document.getElementById(targetId);
+      if (mainImg) mainImg.textContent = label;
+      const grid = btn.closest('.detail-thumb-grid');
+      if (grid) {
+        grid.querySelectorAll('.detail-thumb-btn').forEach(b => {
+          b.classList.remove('is-active');
+          b.setAttribute('aria-pressed', 'false');
+        });
+      }
+      btn.classList.add('is-active');
+      btn.setAttribute('aria-pressed', 'true');
+    }
+
+    function switchTourListTab(tab) {
+      paginationState.tour.tab = tab;
+      const actBtn = document.getElementById('tlist-tab-act');
+      const routeBtn = document.getElementById('tlist-tab-route');
+
+      if (tab === 'activity') {
+        actBtn.className = 'nav-link active w-100 fw-bold bg-cj-surface text-dark border-cj-ink border-bottom-0';
+        routeBtn.className = 'nav-link w-100 fw-bold text-cj-muted';
+      } else {
+        routeBtn.className = 'nav-link active w-100 fw-bold bg-cj-surface text-dark border-cj-ink border-bottom-0';
+        actBtn.className = 'nav-link w-100 fw-bold text-cj-muted';
+      }
+      renderTourList(1);
+    }
+
+    function setTourDetailType(type, routeCity = '宜蘭縣') {
+      const sticky = document.getElementById('tour-sticky-cta');
+      const btn = document.getElementById('tour-cta-btn');
+      const routeBlock = document.getElementById('recommended-route-block');
+      const dateRow = document.getElementById('tour-detail-date-row');
+      const feeRow = document.getElementById('tour-detail-fee-row');
+      const locationText = document.getElementById('tour-detail-location-text');
+
+      if (type === 'route') {
+        sticky.classList.add('d-none');
+        routeBlock.classList.remove('d-none');
+        dateRow.classList.add('d-none');
+        feeRow.classList.add('d-none');
+        if (locationText) locationText.textContent = routeCity || '宜蘭縣';
+      } else {
+        sticky.classList.remove('d-none');
+        routeBlock.classList.add('d-none');
+        dateRow.classList.remove('d-none');
+        feeRow.classList.remove('d-none');
+        if (locationText) locationText.textContent = '南投縣草屯鎮中正路573號';
+
+        if (type === 'open') {
+          btn.textContent = '立即報名';
+          btn.disabled = false;
+        } else {
+          btn.textContent = '報名結束';
+          btn.disabled = true;
+        }
+      }
+      requestAnimationFrame(() => {
+        updateStickyCtaSpacing();
+        updateDetailTwoColMetrics();
+      });
+    }
+
+    function toggleSpotListMap(show) {
+      const mapWrap = document.getElementById('spot-list-map');
+      mapWrap.classList.toggle('d-none', !show);
+      if (show) {
+        initOrRefreshSpotListMap();
+      }
+    }
+
+    function filterList(prefix) {
+      if (prefix === 'tour') renderTourList(1);
+      else if (prefix === 'spot') renderSpotCards(1);
+      else if (prefix === 'news') renderNewsList(1);
+      else if (prefix === 'story') renderStoryList(1);
+    }
+
+    function resetList(prefix) {
+      const searchInput = document.getElementById(prefix + '-search-input');
+      if (searchInput) searchInput.value = '';
+
+      if (prefix === 'tour') {
+        document.getElementById('tour-cat-select').value = '';
+        document.getElementById('tour-service-select').value = '';
+        renderTourList(1);
+      } else if (prefix === 'spot') {
+        document.getElementById('spot-cat-select').value = '';
+        document.getElementById('spot-service-select').value = '';
+        renderSpotCards(1);
+      } else if (prefix === 'news') {
+        document.getElementById('news-cat-select').value = '';
+        renderNewsList(1);
+      } else if (prefix === 'story') {
+        document.getElementById('story-cat-select').value = '';
+        renderStoryList(1);
+      }
+    }
+
+    // =========================================================
+    // 內容頁雙欄排版 Sticky 定位高度同步（左欄 Sticky 固定＋右欄隨整頁自然展開捲動）
+    // =========================================================
+    function getDetailStickyTop() {
+      const header = document.querySelector('header.sticky-top');
+      const headerH = header ? header.offsetHeight : 54;
+      return headerH + 20;
+    }
+
+    function updateDetailTwoColMetrics() {
+      const topOffset = getDetailStickyTop();
+      document.documentElement.style.setProperty('--detail-sticky-top', topOffset + 'px');
+
+      document.querySelectorAll('.detail-right-scroll-col').forEach(rightCol => {
+        rightCol.style.maxHeight = '';
+        rightCol.style.overflowY = '';
+        rightCol.dataset.canScroll = '0';
+      });
+    }
+
+    function initDetailTwoColScrollBehavior() {
+      updateDetailTwoColMetrics();
+    }
+
+    window.addEventListener('resize', () => {
+      syncHeaderHeightVar();
+      updateStickyCtaSpacing();
+      updateDetailTwoColMetrics();
+    });
+
+    // =========================================================
+    // Leaflet + 國土測繪中心（NLSC）臺灣通用電子地圖底圖
+    // =========================================================
+    const leafletInstances = {
+      tour: null,
+      spotDetail: null,
+      spotList: null
+    };
+    const leafletPoiLayers = {
+      tour: null,
+      spotDetail: null,
+      spotList: null
+    };
+
+    const spotCoordinatesMap = {
+      '三義木雕博物館': [24.4076, 120.7618],
+      '蜻蜓雅築珠藝工作室': [22.7155, 120.6542],
+      '金禾製造所': [23.9781, 120.6845],
+      '山海染織坊': [23.1003, 121.3792],
+      '水里蛇窯陶藝文化園區': [23.8034, 120.8588],
+      '竹山竹編工藝坊': [23.7568, 120.6836],
+      '光山行漆藝工坊': [24.1422, 120.6805],
+      '二水螺溪石硯工坊': [23.8124, 120.6186],
+      '府城手作皮革研究室': [22.9942, 120.2015],
+      '埔里廣興紙寮': [23.9725, 120.9585],
+      '島嶼跨媒材實驗室': [25.0558, 121.5102],
+      '宜蘭傳統工藝聚落': [24.6865, 121.8235],
+      '鶯歌陶冶工坊': [24.9535, 121.3515],
+      '鹿港細木作工藝館': [24.0568, 120.4342]
+    };
+
+    const samplePoiByCategory = {
+      '臺灣工藝季': [
+        { name: '草屯工藝文化園區展館', address: '南投縣草屯鎮中正路573號', phone: '(049)233-4141', hours: '週二至週日 09:00–17:00', offset: [0.008, 0.009] },
+        { name: '工藝設計館特展空間', address: '南投縣草屯鎮中正路573號', phone: '(049)233-4141', hours: '週二至週日 09:00–17:00', offset: [-0.006, 0.011] }
+      ],
+      '65工藝節職人體驗坊': [
+        { name: '山城漆器體驗工坊', address: '南投縣草屯鎮太平路二段', phone: '(049)231-5580', hours: '週三至週日 10:00–17:30', offset: [0.009, -0.008] },
+        { name: '竹藝生活手作教室', address: '南投縣竹山鎮大明路486號', phone: '(049)264-8821', hours: '週二至週日 09:00–17:00', offset: [-0.007, -0.009] }
+      ],
+      '街角工藝': [
+        { name: '老街轉角陶藝櫥窗', address: '南投縣草屯鎮碧山路周邊', phone: '(049)233-4141', hours: '全天候開放展示', offset: [0.005, 0.006] },
+        { name: '巷弄金工微型展間', address: '南投縣草屯鎮中正路巷弄', phone: '(049)233-4141', hours: '週二至週日 10:00–17:00', offset: [-0.004, 0.007] }
+      ],
+      '工藝之家': [
+        { name: '陳氏傳統木雕工藝之家', address: '苗栗縣三義鄉神雕村', phone: '(037)876-009', hours: '預約制 09:00–17:00', offset: [0.011, 0.004] },
+        { name: '林家天然染織工藝之家', address: '南投縣草屯鎮中正路周邊', phone: '(049)233-4141', hours: '預約制 09:30–16:30', offset: [-0.009, 0.005] }
+      ],
+      '周邊美食': [
+        { name: '百年古早味米食老店', address: '南投縣草屯鎮中山街', phone: '(049)233-1122', hours: '06:30–14:00', offset: [0.004, -0.005] },
+        { name: '山泉手沖茶屋', address: '南投縣草屯鎮中正路', phone: '(049)233-8899', hours: '10:00–18:00', offset: [-0.005, -0.004] }
+      ],
+      '景點推薦': [
+        { name: '歷史文化古蹟步道', address: '南投縣草屯鎮中正路573號旁', phone: '(049)233-4141', hours: '全天候開放', offset: [0.007, 0.003] },
+        { name: '溪畔生態親水公園', address: '南投縣草屯鎮烏溪河畔', phone: '(049)233-4141', hours: '全天候開放', offset: [-0.008, 0.008] }
+      ],
+      '周邊住宿': [
+        { name: '工藝主題文創旅宿', address: '南投縣草屯鎮中正路一段', phone: '(049)235-0011', hours: '入住 15:00 / 退房 11:00', offset: [0.006, -0.01] },
+        { name: '山林靜謐茶園民宿', address: '南投縣草屯鎮山腳里', phone: '(049)235-2233', hours: '入住 15:00 / 退房 11:00', offset: [-0.01, -0.006] }
+      ]
+    };
+
+    function createTaiwanMapTileLayer(map) {
+      const nlscLayer = L.tileLayer(
+        'https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}',
+        {
+          maxZoom: 19,
+          minZoom: 6,
+          attribution: '&copy; 內政部國土測繪中心 NLSC'
+        }
+      );
+
+      let fallbackAdded = false;
+      nlscLayer.on('tileerror', () => {
+        if (!fallbackAdded && map) {
+          fallbackAdded = true;
+          L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            maxZoom: 19,
+            attribution: '&copy; NLSC / &copy; CARTO'
+          }).addTo(map);
+        }
+      });
+
+      return nlscLayer;
+    }
+
+    function createPopoverPinIcon(title, isPoi = false) {
+      const cls = isPoi ? 'cj-map-poi-pin' : 'cj-map-popover-pin';
+      const roleDesc = isPoi ? '周邊景點地標' : '工藝據點地標';
+      return L.divIcon({
+        className: 'cj-leaflet-pin-wrap',
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+        html: `<button type="button" class="${cls}" aria-label="${title}（${roleDesc}）">
+                 <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                 <span>${title}</span>
+               </button>`
+      });
+    }
+
+    function bindAccessibleMarkerEvents(marker, latlng, map, title, onActivate) {
+      marker.on('add', () => {
+        const el = marker.getElement();
+        if (!el) return;
+        const btn = el.querySelector('button');
+        if (!btn) return;
+        const trigger = (e) => {
+          e.stopPropagation();
+          map.panTo(latlng, { animate: true });
+          const pane = el.closest('.leaflet-marker-pane');
+          if (pane) {
+            pane.querySelectorAll('.cj-map-popover-pin').forEach(p => p.classList.remove('is-active'));
+          }
+          if (btn.classList.contains('cj-map-popover-pin')) {
+            btn.classList.add('is-active');
+          }
+          if (typeof onActivate === 'function') onActivate(title);
+        };
+        btn.addEventListener('click', trigger);
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            trigger(e);
+          }
+        });
+      });
+    }
+
+    function attachMapResizeObserver(container, map) {
+      if (!container || !map || typeof ResizeObserver === 'undefined') return;
+      const ro = new ResizeObserver(() => {
+        if (container.offsetWidth > 0 && container.offsetHeight > 0) {
+          map.invalidateSize();
+        }
+      });
+      ro.observe(container);
+    }
+
+    function initTourLeafletMap() {
+      const container = document.getElementById('tour-leaflet-map');
+      if (!container || typeof L === 'undefined') return;
+
+      const center = [23.9781, 120.6845];
+      if (!leafletInstances.tour) {
+        const map = L.map(container, { scrollWheelZoom: false }).setView(center, 15);
+        createTaiwanMapTileLayer(map).addTo(map);
+        const mainMarker = L.marker(center, {
+          icon: createPopoverPinIcon('天然漆筷手作工坊'),
+          keyboard: false
+        }).addTo(map);
+        bindAccessibleMarkerEvents(mainMarker, center, map, '天然漆筷手作工坊', () => {
+          openSpotPopup('天然漆筷手作工坊');
+        });
+        leafletInstances.tour = map;
+        leafletPoiLayers.tour = L.layerGroup().addTo(map);
+        attachMapResizeObserver(container, map);
+      }
+      setTimeout(() => leafletInstances.tour.invalidateSize(), 100);
+    }
+
+    function initSpotDetailLeafletMap() {
+      const container = document.getElementById('spot-detail-leaflet-map');
+      if (!container || typeof L === 'undefined') return;
+
+      const center = [22.7155, 120.6542];
+      if (!leafletInstances.spotDetail) {
+        const map = L.map(container, { scrollWheelZoom: false }).setView(center, 15);
+        createTaiwanMapTileLayer(map).addTo(map);
+        const mainMarker = L.marker(center, {
+          icon: createPopoverPinIcon('蜻蜓雅築珠藝工作室'),
+          keyboard: false
+        }).addTo(map);
+        bindAccessibleMarkerEvents(mainMarker, center, map, '蜻蜓雅築珠藝工作室', () => {
+          openSpotPopup('蜻蜓雅築珠藝工作室');
+        });
+        leafletInstances.spotDetail = map;
+        leafletPoiLayers.spotDetail = L.layerGroup().addTo(map);
+        attachMapResizeObserver(container, map);
+      }
+      setTimeout(() => leafletInstances.spotDetail.invalidateSize(), 100);
+    }
+
+    function updateMapPoiMarkers(mapKey, categoryLabel) {
+      const map = leafletInstances[mapKey];
+      const layerGroup = leafletPoiLayers[mapKey];
+      if (!map || !layerGroup) return;
+
+      layerGroup.clearLayers();
+      const baseCenter = mapKey === 'tour' ? [23.9781, 120.6845] : [22.7155, 120.6542];
+      if (!categoryLabel) {
+        map.setView(baseCenter, 15);
+        return;
+      }
+
+      const items = samplePoiByCategory[categoryLabel] || [];
+      const bounds = [baseCenter];
+      items.forEach(poi => {
+        const latlng = [baseCenter[0] + poi.offset[0], baseCenter[1] + poi.offset[1]];
+        bounds.push(latlng);
+        const m = L.marker(latlng, {
+          icon: createPopoverPinIcon(poi.name, true),
+          keyboard: false
+        }).addTo(layerGroup);
+        bindAccessibleMarkerEvents(m, latlng, map, poi.name, () => {
+          openSpotPopup(poi.name, { ...poi, category: categoryLabel });
+        });
+      });
+      if (bounds.length > 1) {
+        map.fitBounds(bounds, { padding: [45, 45], maxZoom: 15 });
+      }
+    }
+
+    function initOrRefreshSpotListMap() {
+      const container = document.getElementById('spot-list-leaflet-map');
+      if (!container || typeof L === 'undefined') return;
+
+      if (!leafletInstances.spotList) {
+        const map = L.map(container, { scrollWheelZoom: false }).setView([23.85, 120.9], 7);
+        createTaiwanMapTileLayer(map).addTo(map);
+        leafletInstances.spotList = map;
+        leafletPoiLayers.spotList = L.layerGroup().addTo(map);
+        attachMapResizeObserver(container, map);
+      }
+      setTimeout(() => {
+        leafletInstances.spotList.invalidateSize();
+        const filterCategory = document.getElementById('spot-cat-select')?.value || '';
+        const filterService = document.getElementById('spot-service-select')?.value || '';
+        const keyword = (document.getElementById('spot-search-input')?.value || '').trim();
+        const filtered = craftSpotsData.filter(item => {
+          const matchCat = !filterCategory || item.category === filterCategory;
+          const matchSrv = !filterService || item.services.includes(filterService);
+          const matchKey = !keyword || item.title.includes(keyword) || item.city.includes(keyword) || item.category.includes(keyword);
+          return matchCat && matchSrv && matchKey;
+        });
+        refreshSpotListMapPins(filtered);
+      }, 100);
+    }
+
+    function refreshSpotListMapPins(spots) {
+      const map = leafletInstances.spotList;
+      const layerGroup = leafletPoiLayers.spotList;
+      if (!map || !layerGroup) return;
+
+      layerGroup.clearLayers();
+      const bounds = [];
+      spots.forEach(spot => {
+        const latlng = spotCoordinatesMap[spot.title];
+        if (!latlng) return;
+        bounds.push(latlng);
+        const marker = L.marker(latlng, {
+          icon: createPopoverPinIcon(spot.title, false),
+          keyboard: false
+        }).addTo(layerGroup);
+        bindAccessibleMarkerEvents(marker, latlng, map, spot.title, () => {
+          openSpotPopup(spot.title);
+        });
+      });
+
+      if (bounds.length === 1) {
+        map.setView(bounds[0], 14);
+      } else if (bounds.length > 1) {
+        map.fitBounds(bounds, { padding: [45, 45], maxZoom: 12 });
+      }
+    }
+  </script>
+</body>
+</html>
